@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "exports",
     "analytics",
     "uploads",
+    "selftests",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
