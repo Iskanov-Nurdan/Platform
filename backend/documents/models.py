@@ -1,0 +1,65 @@
+from django.conf import settings
+from django.db import models
+
+from common.models import BaseModel
+
+DOC_TYPES = [
+    ("ktp", "КТП"),
+    ("umk", "УМК"),
+    ("syllabus", "Силлабус"),
+    ("lesson_plan", "План урока"),
+    ("presentation", "Презентация"),
+    ("test", "Тест"),
+    ("custom", "Документ"),
+]
+
+
+class Folder(BaseModel):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="folders")
+    name = models.CharField("название", max_length=120)
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE, related_name="children")
+
+    class Meta:
+        verbose_name = "папка"
+        verbose_name_plural = "папки"
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class Document(BaseModel):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="documents")
+    folder = models.ForeignKey(Folder, null=True, blank=True, on_delete=models.SET_NULL, related_name="documents")
+    title = models.CharField("название", max_length=255)
+    doc_type = models.CharField("тип", max_length=32, choices=DOC_TYPES, default="custom")
+    language = models.CharField("язык", max_length=2, default="ky")
+    content = models.JSONField("содержимое", default=dict)
+    meta = models.JSONField(default=dict, blank=True)
+    source_job_id = models.UUIDField(null=True, blank=True)
+    current_version = models.PositiveIntegerField(default=1)
+    is_deleted = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "документ"
+        verbose_name_plural = "документы"
+        ordering = ["-updated_at"]
+        indexes = [models.Index(fields=["owner", "is_deleted", "-updated_at"])]
+
+    def __str__(self):
+        return self.title
+
+
+class DocumentVersion(BaseModel):
+    document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name="versions")
+    number = models.PositiveIntegerField()
+    title = models.CharField(max_length=255)
+    content = models.JSONField()
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    note = models.CharField(max_length=255, blank=True)
+
+    class Meta:
+        verbose_name = "версия документа"
+        verbose_name_plural = "версии документов"
+        ordering = ["-number"]
+        constraints = [models.UniqueConstraint(fields=["document", "number"], name="uniq_doc_version")]

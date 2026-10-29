@@ -1,0 +1,126 @@
+import pytest
+
+from documents.models import Document, Folder
+from documents.services import create_document
+
+pytestmark = pytest.mark.django_db
+
+
+def doc_content(text="Сабак"):
+    return {"type": "doc", "content": [{"type": "paragraph", "content": [{"type": "text", "text": text}]}]}
+
+
+def make_doc(owner, **kw):
+    return create_document(owner, kw.pop("doc_type", "custom"), kw.pop("title", "Док"), "ky", kw.pop("content", doc_content()))
+
+
+def test_create_document_creates_version_1(auth):
+    r = auth.post("/api/v1/documents/", {"title": "Мой план", "doc_type": "custom", "language": "ky", "content": doc_content()}, format="json")
+    assert r.status_code == 201, r.content
+    body = r.json()
+    assert body["current_version"] == 1
+    versions = auth.get(f"/api/v1/documents/{body['id']}/versions/").json()
+    assert [v["number"] for v in versions] == [1]
+
+
+def test_patch_content_creates_version_2(auth, user):
+    d = make_doc(user)
+    r = auth.patch(f"/api/v1/documents/{d.id}/", {"content": doc_content("Жаңы")}, format="json")
+    assert r.status_code == 200, r.content
+    assert r.json()["current_version"] == 2
+    assert d.versions.count() == 2
+
+
+def test_patch_same_content_does_not_create_version(auth, user):
+    d = make_doc(user)
+    auth.patch(f"/api/v1/documents/{d.id}/", {"content": doc_content()}, format="json")
+    assert d.versions.count() == 1
+
+
+def test_patch_title_only_does_not_create_version(auth, user):
+    d = make_doc(user)
+    r = auth.patch(f"/api/v1/documents/{d.id}/", {"title": "Жаңы аталыш"}, format="json")
+    assert r.json()["title"] == "Жаңы аталыш"
+    assert d.versions.count() == 1
+
+
+def test_restore_creates_new_version_with_old_content(auth, user):
+    d = make_doc(user)
+    auth.patch(f"/api/v1/documents/{d.id}/", {"content": doc_content("v2")}, format="json")
+    r = auth.post(f"/api/v1/documents/{d.id}/versions/1/restore/")
+    assert r.status_code == 200, r.content
+    d.refresh_from_db()
+    assert d.current_version == 3
+    assert d.content == doc_content()
+    assert d.versions.count() == 3
+
+
+def test_version_detail(auth, user):
+    d = make_doc(user)
+    r = auth.get(f"/api/v1/documents/{d.id}/versions/1/")
+    assert r.status_code == 200 and r.json()["content"] == doc_content()
+
+
+def test_duplicate_copies_content_with_new_id(auth, user):
+    d = make_doc(user, title="Асыл")
+    r = auth.post(f"/api/v1/documents/{d.id}/duplicate/")
+    assert r.status_code == 201
+    body = r.json()
+    assert body["id"] != str(d.id)
+    assert body["content"] == d.content
+    assert body["current_version"] == 1
+    assert "Асыл" in body["title"]
+
+
+def test_other_user_document_is_404(auth, make_user):
+    other = make_user(email="other@example.com")
+    d = make_doc(other)
+    base = f"/api/v1/documents/{d.id}/"
+    assert auth.get(base).status_code == 404
+    assert auth.patch(base, {"title": "x"}, format="json").status_code == 404
+    assert auth.delete(base).status_code == 404
+    assert auth.get(base + "versions/").status_code == 404
+    assert auth.post(base + "versions/1/restore/").status_code == 404
+    assert auth.post(base + "duplicate/").status_code == 404
+
+
+def test_soft_deleted_hidden_from_list(auth, user):
+    d = make_doc(user)
+    assert auth.delete(f"/api/v1/documents/{d.id}/").status_code == 204
+    assert Document.objects.filter(id=d.id, is_deleted=True).exists()
+    assert auth.get("/api/v1/documents/").json()["count"] == 0
+    assert auth.get(f"/api/v1/documents/{d.id}/").status_code == 404
+
+
+def test_list_filters(auth, user):
+    make_doc(user, doc_type="ktp", title="КТП математика")
+    make_doc(user, doc_type="lesson_plan", title="Бөлчөктөр")
+    assert auth.get("/api/v1/documents/?doc_type=ktp").json()["count"] == 1
+    assert auth.get("/api/v1/documents/?search=Бөлчөк").json()["count"] == 1
+
+
+def test_folder_of_other_user_rejected_400(auth, user, make_user):
+    other = make_user(email="other@example.com")
+    f = Folder.objects.create(owner=other, name="чужая")
+    d = make_doc(user)
+    r = auth.patch(f"/api/v1/documents/{d.id}/", {"folder": str(f.id)}, format="json")
+    assert r.status_code == 400
+
+
+def test_folders_crud_and_filter(auth, user):
+    r = auth.post("/api/v1/folders/", {"name": "7-класс"}, format="json")
+    assert r.status_code == 201
+    fid = r.json()["id"]
+    d = make_doc(user)
+    auth.patch(f"/api/v1/documents/{d.id}/", {"folder": fid}, format="json")
+    assert auth.get(f"/api/v1/documents/?folder={fid}").json()["count"] == 1
+    assert len(auth.get("/api/v1/folders/").json()) == 1
+
+
+def test_invalid_content_shape_400(auth):
+    r = auth.post("/api/v1/documents/", {"title": "x", "doc_type": "custom", "language": "ky", "content": {"type": "nope"}}, format="json")
+    assert r.status_code == 400
+
+
+def test_anonymous_401(api):
+    assert api.get("/api/v1/documents/").status_code == 401
