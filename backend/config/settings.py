@@ -51,6 +51,8 @@ INSTALLED_APPS = [
     "selftests",
     "notifications",
     "consultations",
+    "organizations",
+    "courses",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
