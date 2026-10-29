@@ -1,0 +1,5 @@
+# Development: expose backend directly (frontend dev server proxies to it)
+services:
+  backend:
+    ports:
+      - "8000:8000"
