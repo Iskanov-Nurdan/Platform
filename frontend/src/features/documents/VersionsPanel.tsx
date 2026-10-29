@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/format";
 import { ConfirmModal, Modal } from "@/ui/Modal";
 import { Spinner } from "@/ui/Spinner";
 import { useToast } from "@/ui/Toast";
+import { CompareVersions } from "./CompareVersions";
 import { ReadOnlyDoc } from "./TextEditor";
 
 function noteLabel(v: VersionItem, t: (k: string, o?: Record<string, unknown>) => string) {
@@ -80,6 +81,12 @@ export function VersionsPanel({ doc, open, onClose, onRestored }: { doc: Documen
               );
             })}
           </ol>
+          {versions.data && versions.data.length > 1 && doc.content.type === "doc" && (
+            <section className="mt-4 border-t border-paper-deep px-2 pt-4">
+              <h3 className="mb-2 text-sm font-medium text-ink">{t("compare.title")}</h3>
+              <CompareVersions docId={doc.id} versions={versions.data} />
+            </section>
+          )}
         </div>
       </aside>
       <ConfirmModal

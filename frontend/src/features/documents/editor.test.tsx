@@ -55,7 +55,7 @@ test("restore version asks confirmation and reloads content", async () => {
   await screen.findByText("вторая версия");
   await userEvent.click(screen.getByRole("button", { name: "История версий" }));
   const panel = await screen.findByRole("dialog", { name: "История версий" });
-  const row = within(panel).getByText(/^1$/).closest("li")!;
+  const row = within(panel).getAllByText(/^1$/).map((el) => el.closest("li")).find(Boolean)!;
   await userEvent.click(within(row).getByRole("button", { name: "Восстановить" }));
   expect(restored).toBe(false);
   const confirm = await screen.findByRole("dialog", { name: "Восстановить" });

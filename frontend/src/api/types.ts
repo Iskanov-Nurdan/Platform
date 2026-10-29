@@ -1,5 +1,5 @@
 export type Lang = "ky" | "ru";
-export type DocType = "ktp" | "umk" | "syllabus" | "lesson_plan" | "presentation" | "test" | "custom";
+export type DocType = "ktp" | "umk" | "syllabus" | "lesson_plan" | "presentation" | "test" | "custom" | "exam" | "module_work" | "worksheet" | "cards" | "summary" | "referat" | "srs" | "business_doc" | "speech";
 export type JobStatus = "draft" | "queued" | "processing" | "completed" | "failed" | "cancelled";
 
 export interface User {
@@ -95,4 +95,43 @@ export interface AttemptResult {
 export interface AttemptListItem {
   id: string; test: string; title: string; variant_label: string; user_email: string; started_at: string; submitted_at: string | null;
   score: number; max_score: number; pending_review: number;
+}
+
+export interface UploadInfo { id: string; filename: string; chars: number; preview: string }
+export interface BusinessTemplate {
+  code: string; title_ky: string; title_ru: string; explanation_ky: string; explanation_ru: string; example_ky: string; example_ru: string;
+  fields: { name: string; label_ky: string; label_ru: string; required: boolean; long?: boolean }[];
+}
+export interface Preset { id: string; generator_type: string; name: string; parameters: Record<string, unknown> }
+export interface TemplateItem { id: string; title: string; doc_type: DocType; is_institution: boolean; created_at: string }
+export interface DiffOp { op: "same" | "added" | "removed" | "changed"; a_text: string; b_text: string }
+export interface PrintSettingsValue { page: "A4" | "A5"; per_sheet: 1 | 2 | 4 | 6 | 8; margins_mm: number; answers: boolean }
+export interface NotificationItem { id: string; kind: string; title: string; body: string; link: string; is_read: boolean; created_at: string }
+
+export interface SelfTestInfo { code: string; title_ky: string; title_ru: string; questions_count: number; minutes: number }
+export interface SelfTestQuestions { code: string; title_ky: string; title_ru: string; minutes: number; questions: { id: string; text_ky: string; text_ru: string }[] }
+export interface SelfTestScore { score: number; max: number; level: "developing" | "confident" | "high"; title_ky: string; title_ru: string; description_ky: string; description_ru: string }
+export interface SelfTestResultData {
+  id?: string; scores: Record<string, SelfTestScore>;
+  recommendations: { dimension: string | null; course_slug: string; title_ky: string; title_ru: string }[];
+  disclaimer: { ky: string; ru: string };
+}
+
+export interface ConsultationItem {
+  id: string; category: string; subject: string; status: "new" | "in_progress" | "answered" | "closed"; user_email: string; created_at?: string; updated_at?: string;
+  messages?: { id: string; body: string; is_staff: boolean; created_at: string }[];
+}
+export interface Material { slug: string; title_ky: string; title_ru: string; body_ky: string; body_ru: string }
+
+export interface CourseCard {
+  slug: string; title_ky: string; title_ru: string; description_ky: string; description_ru: string; access: "free" | "paid" | "corporate";
+  price_som: number; duration_hours: number; teacher_name: string; enrolled?: boolean; has_access?: boolean; progress?: number; certificate_number?: string | null;
+}
+export interface CourseDetail extends CourseCard {
+  goals_ky: string; goals_ru: string; has_final_test: boolean; final_test_id: string | null; certificate_number: string | null;
+  modules: { id: string; title_ky: string; title_ru: string; lessons: { id: string; title_ky: string; title_ru: string; completed: boolean }[] }[];
+}
+export interface LessonDetail {
+  id: string; title_ky: string; title_ru: string; body: PMDoc; video_url: string; materials: { title: string; url: string }[];
+  assignments: { id: string; title_ky: string; title_ru: string; description_ky: string; description_ru: string; my_submission: { id: string; text: string; grade: number | null; feedback: string } | null }[];
 }

@@ -43,3 +43,4 @@
 .doc-sheet .ProseMirror .selectedCell::after { content: ""; position: absolute; inset: 0; background: rgba(28, 43, 90, 0.08); pointer-events: none; }
 .doc-sheet .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); @apply pointer-events-none float-left h-0 text-graphite-light; }
 .doc-sheet .ProseMirror td p, .doc-sheet .ProseMirror th p { margin: 0; }
+.doc-sheet .ProseMirror p.doc-answer { @apply rounded border-l-4 border-leaf bg-leaf-soft/50 px-3 py-1 italic text-leaf; }

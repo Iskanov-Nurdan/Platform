@@ -1,5 +1,7 @@
 import { api } from "./client";
 import type {
+  BusinessTemplate, ConsultationItem, CourseCard, CourseDetail, DiffOp, LessonDetail, Material, NotificationItem, Preset, PrintSettingsValue,
+  SelfTestInfo, SelfTestQuestions, SelfTestResultData, TemplateItem, UploadInfo,
   AttemptListItem, AttemptResult, DocContent, DocumentFull, DocumentListItem, Folder, GeneratorInfo, Job, Lang,
   Paginated, Plan, PublicTest, SubscriptionInfo, User, VersionItem,
 } from "./types";
@@ -29,9 +31,9 @@ export const endpoints = {
   versions: (id: string) => api.get<VersionItem[]>(`/documents/${id}/versions/`).then((r) => r.data),
   version: (id: string, n: number) => api.get<VersionItem & { content: DocContent }>(`/documents/${id}/versions/${n}/`).then((r) => r.data),
   restore: (id: string, n: number) => api.post<DocumentFull>(`/documents/${id}/versions/${n}/restore/`).then((r) => r.data),
-  regenerate: (id: string, body: { section?: string; mode?: "full" | "shorter" | "longer" | "translate" }) =>
+  regenerate: (id: string, body: { section?: string; mode?: "full" | "shorter" | "longer" | "translate"; parameters?: Record<string, unknown> }) =>
     api.post<{ id: string; status: string }>(`/documents/${id}/regenerate/`, body).then((r) => r.data),
-  exportUrl: (id: string, format: "docx" | "pdf" | "pptx", answers = false) =>
+  exportUrl: (id: string, format: "docx" | "pdf" | "pptx" | "xlsx", answers = false) =>
     `/documents/${id}/export/?format=${format}${answers ? "&answers=1" : ""}`,
 
   folders: () => api.get<Folder[]>("/folders/").then((r) => r.data),
@@ -47,6 +49,52 @@ export const endpoints = {
   attempt: (id: string) => api.get<AttemptResult>(`/test-attempts/${id}/`).then((r) => r.data),
   review: (id: string, question_id: string, points: number) =>
     api.post<AttemptResult>(`/test-attempts/${id}/review/`, { question_id, points }).then((r) => r.data),
+
+  upload: (file: File) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return api.post<UploadInfo>("/uploads/", fd).then((r) => r.data);
+  },
+  businessTemplates: () => api.get<BusinessTemplate[]>("/business-templates/").then((r) => r.data),
+  presets: (generator_type: string) => api.get<Preset[]>("/generator-presets/", { params: { generator_type } }).then((r) => r.data),
+  savePreset: (generator_type: string, name: string, parameters: Record<string, unknown>) =>
+    api.post<Preset>("/generator-presets/", { generator_type, name, parameters }).then((r) => r.data),
+  favorites: () => api.get<string[]>("/favorites/").then((r) => r.data),
+  addFavorite: (generator_type: string) => api.post("/favorites/", { generator_type }),
+  removeFavorite: (generator_type: string) => api.delete(`/favorites/${generator_type}/`),
+  templates: () => api.get<TemplateItem[]>("/templates/").then((r) => r.data),
+  saveAsTemplate: (docId: string, title: string) => api.post<TemplateItem>(`/documents/${docId}/save-as-template/`, { title }).then((r) => r.data),
+  deleteTemplate: (id: string) => api.delete(`/templates/${id}/`),
+  useTemplate: (id: string) => api.post<DocumentFull>(`/templates/${id}/create-document/`).then((r) => r.data),
+  compare: (docId: string, a: number, b: number) => api.get<DiffOp[]>(`/documents/${docId}/versions/compare/`, { params: { a, b } }).then((r) => r.data),
+  savePrint: (docId: string, meta_print: PrintSettingsValue) => api.patch(`/documents/${docId}/`, { meta_print }),
+  regenerateWith: (id: string, parameters: Record<string, unknown>) =>
+    api.post<{ id: string; status: string }>(`/documents/${id}/regenerate/`, { mode: "full", parameters }).then((r) => r.data),
+
+  notifications: () => api.get<{ unread_count: number; results: NotificationItem[] }>("/notifications/").then((r) => r.data),
+  readNotification: (id: string) => api.post(`/notifications/${id}/read/`),
+  readAllNotifications: () => api.post("/notifications/read-all/"),
+
+  selfTests: () => api.get<SelfTestInfo[]>("/self-tests/").then((r) => r.data),
+  selfTest: (code: string) => api.get<SelfTestQuestions>(`/self-tests/${code}/`).then((r) => r.data),
+  submitSelfTest: (code: string, answers: Record<string, number>) => api.post<SelfTestResultData>(`/self-tests/${code}/submit/`, { answers }).then((r) => r.data),
+  selfTestHistory: () => api.get<{ id: string; test_code: string; scores: SelfTestResultData["scores"]; created_at: string }[]>("/self-tests/history/").then((r) => r.data),
+
+  consultations: () => api.get<ConsultationItem[]>("/consultations/").then((r) => r.data),
+  createConsultation: (data: { category: string; subject: string; body: string }) => api.post<ConsultationItem>("/consultations/", data).then((r) => r.data),
+  consultation: (id: string) => api.get<ConsultationItem>(`/consultations/${id}/`).then((r) => r.data),
+  replyConsultation: (id: string, body: string) => api.post<ConsultationItem>(`/consultations/${id}/messages/`, { body }).then((r) => r.data),
+  setConsultationStatus: (id: string, status: string) => api.post<ConsultationItem>(`/consultations/${id}/status/`, { status }).then((r) => r.data),
+  materials: () => api.get<Material[]>("/media-literacy/").then((r) => r.data),
+
+  courses: () => api.get<CourseCard[]>("/courses/").then((r) => r.data),
+  myCourses: () => api.get<CourseCard[]>("/courses/my/").then((r) => r.data),
+  course: (slug: string) => api.get<CourseDetail>(`/courses/${slug}/`).then((r) => r.data),
+  enroll: (slug: string) => api.post(`/courses/${slug}/enroll/`).then((r) => r.data),
+  lesson: (slug: string, id: string) => api.get<LessonDetail>(`/courses/${slug}/lessons/${id}/`).then((r) => r.data),
+  completeLesson: (id: string) => api.post<{ progress: number }>(`/lessons/${id}/complete/`).then((r) => r.data),
+  submitAssignment: (id: string, text: string) => api.post(`/assignments/${id}/submit/`, { text }).then((r) => r.data),
+  verifyCertificate: (number: string) => api.get<{ valid: boolean; number: string; issued_at: string; holder: string; course_title_ky: string; course_title_ru: string; duration_hours: number }>(`/certificates/${number}/verify/`).then((r) => r.data),
 };
 
 /** Download a file through the authenticated client and save it with the server-provided name. */

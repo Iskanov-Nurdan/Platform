@@ -1,9 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AxiosError } from "axios";
-import { ArrowDown, ArrowLeft, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Star } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { endpoints } from "@/api/endpoints";
 import type { FieldSchema, Lang } from "@/api/types";
 import { Button } from "@/ui/Button";
@@ -96,11 +96,24 @@ export function GeneratorFormPage() {
   const key = useRef(newKey());
   const inFlight = useRef(false);
 
-  const vals = values ?? initialValues(fields);
+  const [search] = useSearchParams();
+  const qc = useQueryClient();
+  const presets = useQuery({ queryKey: ["presets", code], queryFn: () => endpoints.presets(code) });
+  const favorites = useQuery({ queryKey: ["favorites"], queryFn: endpoints.favorites });
+  const isFav = !!favorites.data?.includes(code);
+  const toggleFav = async () => {
+    await (isFav ? endpoints.removeFavorite(code) : endpoints.addFavorite(code));
+    qc.invalidateQueries({ queryKey: ["favorites"] });
+  };
+  const [presetName, setPresetName] = useState("");
+
+  const vals = values ?? { ...initialValues(fields), ...(search.get("template") ? { template: search.get("template")! } : {}) };
   const setValue = (name: string, v: Value) => setValues({ ...vals, [name]: v });
-  const required = fields.filter((f) => f.required);
-  const optional = fields.filter((f) => !f.required);
-  const complete = required.every((f) => !isEmpty(vals[f.name]));
+  // optional inputs that still belong in the main block: the user's source text and business-document fields
+  const PRIMARY = new Set(["source_upload_id", "source_text", "mode", "template", "fields", "kind"]);
+  const required = fields.filter((f) => f.required || PRIMARY.has(f.name));
+  const optional = fields.filter((f) => !f.required && !PRIMARY.has(f.name));
+  const complete = fields.filter((f) => f.required).every((f) => !isEmpty(vals[f.name]));
 
   const submit = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -128,6 +141,14 @@ export function GeneratorFormPage() {
     }
   };
 
+  const savePreset = async () => {
+    if (!presetName.trim()) return;
+    await endpoints.savePreset(code, presetName.trim(), buildParams(fields, vals, stageOrder));
+    setPresetName("");
+    qc.invalidateQueries({ queryKey: ["presets", code] });
+    toast.show({ kind: "success", text: t("preset.saved") });
+  };
+
   const retry = () => {
     key.current = newKey();
     setJobId(null);
@@ -139,8 +160,8 @@ export function GeneratorFormPage() {
   const Icon = iconFor(code);
 
   const renderField = (f: FieldSchema) => (
-    <div key={f.name} className={cx(["text", "list", "multichoice", "object"].includes(f.type) || f.name === "model" || f.name === "style" ? "sm:col-span-2" : "")}>
-      <DynamicField field={f} value={vals[f.name]} onChange={(v) => setValue(f.name, v)} error={errors[f.name]} extra={{ questionsCount: Number(vals.questions_count) || 0 }} />
+    <div key={f.name} className={cx(["text", "list", "multichoice", "object"].includes(f.type) || ["model", "style", "source_upload_id"].includes(f.name) ? "sm:col-span-2" : "")}>
+      <DynamicField field={f} value={vals[f.name]} onChange={(v) => setValue(f.name, v)} error={errors[f.name]} extra={{ questionsCount: Number(vals.questions_count) || 0, template: vals.template as string | undefined }} />
       {f.name === "model" && vals.model === "classic" && (
         <div className="mt-4"><StageOrder order={stageOrder ?? CLASSIC_STAGES.map((s) => s.key)} onChange={setStageOrder} /></div>
       )}
@@ -152,11 +173,27 @@ export function GeneratorFormPage() {
       <Link to="/app/generators" className="inline-flex items-center gap-1.5 text-sm text-graphite hover:text-ink"><ArrowLeft className="h-4 w-4" />{t("nav.generators")}</Link>
       <div className="mt-4 flex items-center gap-3">
         <span className="flex h-11 w-11 items-center justify-center rounded-ctl bg-ink/[0.07] text-ink"><Icon className="h-6 w-6" /></span>
-        <div>
+        <div className="flex-1">
           <h1 className="page-title">{t(`gen.${code}`)}</h1>
           <p className="text-graphite">{t(`gen.${code}.d`)}</p>
         </div>
+        <button type="button" onClick={toggleFav} aria-pressed={isFav} aria-label={isFav ? t("fav.remove") : t("fav.add")} title={isFav ? t("fav.remove") : t("fav.add")}
+          className="rounded-ctl p-2 text-graphite hover:bg-paper-tint">
+          <Star className={cx("h-5 w-5", isFav && "fill-sun text-sun")} />
+        </button>
       </div>
+      {!jobId && presets.data && presets.data.length > 0 && (
+        <label className="mt-6 flex max-w-sm flex-col gap-1.5 text-sm font-medium text-ink">
+          {t("preset.load")}
+          <select className="h-10 rounded-ctl border border-paper-deep bg-white px-3" defaultValue="" onChange={(e) => {
+            const p = presets.data!.find((x) => x.id === e.target.value);
+            if (p) setValues({ ...initialValues(fields), ...(p.parameters as Record<string, Value>) });
+          }}>
+            <option value="">—</option>
+            {presets.data.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+      )}
 
       {jobId ? (
         <div className="mt-8"><JobStatus jobId={jobId} onRetry={retry} /></div>
@@ -182,8 +219,13 @@ export function GeneratorFormPage() {
               <div className="grid gap-5 border-t border-paper-deep p-5 sm:grid-cols-2 sm:p-6">{optional.map(renderField)}</div>
             </details>
           )}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" size="lg" loading={submitting} disabled={!complete}>{submitting ? t("form.creating") : t("form.create")}</Button>
+            <span className="ml-auto flex items-center gap-2">
+              <input value={presetName} onChange={(e) => setPresetName(e.target.value)} placeholder={t("preset.name")} aria-label={t("preset.name")}
+                className="h-10 w-48 rounded-ctl border border-paper-deep bg-white px-3 text-sm" />
+              <Button variant="secondary" onClick={savePreset} disabled={!presetName.trim()}>{t("preset.save")}</Button>
+            </span>
           </div>
         </form>
       )}

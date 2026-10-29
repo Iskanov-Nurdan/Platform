@@ -1,4 +1,14 @@
 import { Route, Routes } from "react-router-dom";
+import { ConsultationPage } from "./features/consultations/ConsultationPage";
+import { ConsultationsPage } from "./features/consultations/ConsultationsPage";
+import { CertificateVerifyPage } from "./features/courses/CertificateVerifyPage";
+import { CoursePage } from "./features/courses/CoursePage";
+import { CoursesPage } from "./features/courses/CoursesPage";
+import { LessonPage } from "./features/courses/LessonPage";
+import { SelfTestPage } from "./features/selftests/SelfTestPage";
+import { SelfTestsPage } from "./features/selftests/SelfTestsPage";
+import { StudentsPage } from "./features/students/StudentsPage";
+import { TemplatesPage } from "./features/templates/TemplatesPage";
 import { ResultPage } from "./features/assessments/ResultPage";
 import { TakeTestPage } from "./features/assessments/TakeTestPage";
 import { ProfilePage } from "./features/account/ProfilePage";
@@ -33,6 +43,8 @@ export function App() {
         <Route path="/forgot" element={<ForgotPage />} />
         <Route path="/reset" element={<ResetPage />} />
         <Route path="/pricing" element={<PricingRoute />} />
+        <Route path="/self-tests/:code" element={<div className="mx-auto max-w-[1180px] px-4 py-10 sm:px-6"><SelfTestPage /></div>} />
+        <Route path="/certificates/:number" element={<CertificateVerifyPage />} />
         <Route path="/app" element={<RequireAuth><AppShell /></RequireAuth>}>
           <Route index element={<WorkspacePage />} />
           <Route path="generators" element={<CatalogPage />} />
@@ -42,6 +54,15 @@ export function App() {
           <Route path="profile" element={<ProfilePage />} />
           <Route path="tests/:testId/take" element={<TakeTestPage />} />
           <Route path="attempts/:id" element={<ResultPage />} />
+          <Route path="templates" element={<TemplatesPage />} />
+          <Route path="students" element={<StudentsPage />} />
+          <Route path="self-tests" element={<SelfTestsPage />} />
+          <Route path="self-tests/:code" element={<SelfTestPage />} />
+          <Route path="consultations" element={<ConsultationsPage />} />
+          <Route path="consultations/:id" element={<ConsultationPage />} />
+          <Route path="courses" element={<CoursesPage />} />
+          <Route path="courses/:slug" element={<CoursePage />} />
+          <Route path="courses/:slug/lessons/:id" element={<LessonPage />} />
         </Route>
       </Routes>
     </AuthProvider>

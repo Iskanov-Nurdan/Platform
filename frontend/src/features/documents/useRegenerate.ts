@@ -15,7 +15,7 @@ export function useRegenerate(docId: string, onDone: (doc: DocumentFull) => void
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
 
-  const run = async (body: { section?: string; mode?: "full" | "shorter" | "longer" | "translate" }, beforeStart?: () => Promise<void>) => {
+  const run = async (body: { section?: string; mode?: "full" | "shorter" | "longer" | "translate"; parameters?: Record<string, unknown> }, beforeStart?: () => Promise<void>) => {
     setBusy(true);
     try {
       await beforeStart?.();

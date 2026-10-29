@@ -1,10 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, Check, CloudOff, History, Loader2, Save } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, CloudOff, History, LayoutTemplate, Loader2, Printer, Save } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { endpoints } from "@/api/endpoints";
-import type { DocContent, DocumentFull, PMDoc, PresentationContent, TestContent } from "@/api/types";
+import type { DocContent, DocumentFull, PMDoc, PresentationContent, PrintSettingsValue, TestContent } from "@/api/types";
 import { TestEditor } from "@/features/assessments/TestEditor";
 import { PresentationEditor } from "@/features/presentations/PresentationEditor";
 import { Button } from "@/ui/Button";
@@ -14,6 +14,7 @@ import { Spinner } from "@/ui/Spinner";
 import { useToast } from "@/ui/Toast";
 import { confirmLeave } from "@/lib/unsavedGuard";
 import { ExportMenu } from "./ExportMenu";
+import { PrintSettings } from "./PrintSettings";
 import { RegenerateMenu } from "./RegenerateMenu";
 import { TextEditor, type TextEditorHandle } from "./TextEditor";
 import { useAutosave, type SaveState } from "./useAutosave";
@@ -87,6 +88,12 @@ function Editor({ doc }: { doc: DocumentFull }) {
   };
 
   const warnings = (meta?.warnings ?? []) as string[];
+  const [printOpen, setPrintOpen] = useState(false);
+  const printable = current.doc_type === "worksheet" || current.doc_type === "cards";
+  const saveTemplate = async () => {
+    await endpoints.saveAsTemplate(doc.id, current.title);
+    toast.show({ kind: "success", text: t("tpl.saved") });
+  };
 
   return (
     <div className="-mx-4 -my-6 sm:-mx-6 lg:-mx-10 lg:-my-10">
@@ -102,7 +109,7 @@ function Editor({ doc }: { doc: DocumentFull }) {
         />
         <SaveIndicator state={autosave.state} />
         <div className="flex flex-wrap items-center gap-2">
-          {content.type === "doc" && current.doc_type !== "custom" && (
+          {content.type === "doc" && !["custom", "business_doc"].includes(current.doc_type) && (
             <RegenerateMenu doc={current} content={content as PMDoc} busy={regen.busy} onRun={(b) => regen.run(b, autosave.saveNow)} />
           )}
           {content.type === "presentation" && (
@@ -114,10 +121,24 @@ function Editor({ doc }: { doc: DocumentFull }) {
           <Button variant="secondary" size="sm" onClick={() => setVersionModal(true)}>
             <Save className="h-4 w-4" /><span className="hidden sm:inline">{t("editor.saveVersion")}</span>
           </Button>
+          <Button variant="secondary" size="sm" onClick={saveTemplate} aria-label={t("tpl.save")} title={t("tpl.save")}>
+            <LayoutTemplate className="h-4 w-4" /><span className="hidden xl:inline">{t("tpl.save")}</span>
+          </Button>
+          {printable && (
+            <Button variant="secondary" size="sm" onClick={() => setPrintOpen((o) => !o)} aria-expanded={printOpen}>
+              <Printer className="h-4 w-4" /><span className="hidden sm:inline">{t("print.title")}</span>
+            </Button>
+          )}
           <ExportMenu doc={current} beforeExport={autosave.saveNow} />
         </div>
       </div>
 
+      {printable && printOpen && (
+        <div className="border-b border-paper-deep bg-white px-4 py-3 sm:px-6 lg:px-10">
+          <PrintSettings docId={doc.id} docType={current.doc_type} value={(meta?.print as PrintSettingsValue) ?? { page: "A4", per_sheet: current.doc_type === "cards" ? 4 : 1, margins_mm: 10, answers: false }}
+            onSaved={(v) => setMeta((m) => ({ ...m, print: v }))} />
+        </div>
+      )}
       {warnings.length > 0 && (
         <div role="alert" className="mx-4 mt-4 rounded-ctl border border-sun/40 bg-sun-soft px-4 py-3 sm:mx-6 lg:mx-10">
           <p className="flex items-center gap-2 font-medium text-sun"><AlertTriangle className="h-4 w-4" />{t("editor.warnings")}</p>

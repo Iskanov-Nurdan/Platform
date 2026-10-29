@@ -1,4 +1,5 @@
 import Heading from "@tiptap/extension-heading";
+import Paragraph from "@tiptap/extension-paragraph";
 import Placeholder from "@tiptap/extension-placeholder";
 import Table from "@tiptap/extension-table";
 import TableCell from "@tiptap/extension-table-cell";
@@ -25,8 +26,22 @@ const SectionHeading = Heading.extend({
   },
 }).configure({ levels: [1, 2, 3] });
 
+/** Paragraphs keep the `answer` flag (teacher answers in worksheets and cards, hidden when printing without answers). */
+const AnswerParagraph = Paragraph.extend({
+  addAttributes() {
+    return {
+      answer: {
+        default: null,
+        parseHTML: (el) => (el.getAttribute("data-answer") ? true : null),
+        renderHTML: (attrs) => (attrs.answer ? { "data-answer": "1", class: "doc-answer" } : {}),
+      },
+    };
+  },
+});
+
 export const extensions = (placeholder = "") => [
-  StarterKit.configure({ heading: false }),
+  StarterKit.configure({ heading: false, paragraph: false }),
+  AnswerParagraph,
   SectionHeading,
   Table.configure({ resizable: false }),
   TableRow,

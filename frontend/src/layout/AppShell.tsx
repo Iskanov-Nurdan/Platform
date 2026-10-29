@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, FileText, GraduationCap, Home, LifeBuoy, LogOut, Menu, Sparkles, Tag, User as UserIcon, X, ClipboardCheck, Shield } from "lucide-react";
+import { BookOpen, ClipboardCheck, FileText, GraduationCap, Home, LayoutTemplate, LifeBuoy, LogOut, Menu, MessagesSquare, Shield, Sparkles, Tag, User as UserIcon, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router-dom";
@@ -7,6 +7,7 @@ import { endpoints } from "@/api/endpoints";
 import { useAuth } from "@/features/auth/AuthContext";
 import { cx } from "@/ui/cx";
 import { confirmLeave } from "@/lib/unsavedGuard";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { LanguageSwitch } from "./LanguageSwitch";
 
 function NavItem({ to, icon, children, onClick }: { to: string; icon: ReactNode; children: ReactNode; onClick?: () => void }) {
@@ -29,17 +30,6 @@ function NavItem({ to, icon, children, onClick }: { to: string; icon: ReactNode;
       <span className="text-ink-faint">{icon}</span>
       {children}
     </NavLink>
-  );
-}
-
-function SoonItem({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex items-center gap-3 px-3 py-1.5 text-sm text-graphite-light" aria-disabled="true">
-      <span>{icon}</span>
-      <span className="min-w-0 flex-1 leading-tight">{children}</span>
-      <span className="shrink-0 rounded-full bg-paper-deep px-2 py-0.5 text-2xs text-graphite">{t("common.soon")}</span>
-    </div>
   );
 }
 
@@ -75,9 +65,12 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <NavItem to="/app/generators" icon={<Sparkles className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.generators")}</NavItem>
         <NavItem to="/app/documents" icon={<FileText className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.documents")}</NavItem>
         <div className="my-2 border-t border-paper-deep" />
-        <SoonItem icon={<GraduationCap className="h-[18px] w-[18px]" />}>{t("nav.courses")}</SoonItem>
-        <SoonItem icon={<BookOpen className="h-[18px] w-[18px]" />}>{t("nav.students")}</SoonItem>
-        <SoonItem icon={<ClipboardCheck className="h-[18px] w-[18px]" />}>{t("nav.freeTests")}</SoonItem>
+        <NavItem to="/app/templates" icon={<LayoutTemplate className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.templates")}</NavItem>
+        <div className="my-2 border-t border-paper-deep" />
+        <NavItem to="/app/courses" icon={<GraduationCap className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.courses")}</NavItem>
+        <NavItem to="/app/students" icon={<BookOpen className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.students")}</NavItem>
+        <NavItem to="/app/self-tests" icon={<ClipboardCheck className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.freeTests")}</NavItem>
+        <NavItem to="/app/consultations" icon={<MessagesSquare className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.consultations")}</NavItem>
         <div className="my-2 border-t border-paper-deep" />
         <NavItem to="/pricing" icon={<Tag className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.pricing")}</NavItem>
         <NavItem to="/app/profile" icon={<UserIcon className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.profile")}</NavItem>
@@ -92,6 +85,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <LimitMeter />
         <div className="flex items-center justify-between gap-2 px-1">
           <LanguageSwitch />
+          {user && <NotificationBell />}
           {user && (
             <button type="button" onClick={logout} className="inline-flex items-center gap-1.5 rounded-ctl px-2 py-1.5 text-sm text-graphite hover:text-ink">
               <LogOut className="h-4 w-4" />

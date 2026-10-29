@@ -3,11 +3,13 @@ import { useTranslation } from "react-i18next";
 import type { FieldSchema } from "@/api/types";
 import { cx } from "@/ui/cx";
 import { Input, Select, Textarea } from "@/ui/Field";
+import { BusinessFields } from "./BusinessFields";
 import { CHOICE_LABELS, FIELD_LABELS, MODEL_HINTS, pick } from "./forms/overrides";
+import { UploadField } from "./UploadField";
 
-export type Value = string | number | boolean | string[] | Record<string, number | ""> | undefined;
+export type Value = string | number | boolean | string[] | Record<string, number | ""> | Record<string, string> | undefined;
 
-interface Props { field: FieldSchema; value: Value; onChange: (v: Value) => void; error?: string; extra?: { questionsCount?: number } }
+interface Props { field: FieldSchema; value: Value; onChange: (v: Value) => void; error?: string; extra?: { questionsCount?: number; template?: string } }
 
 export function fieldLabel(field: FieldSchema, lang: string) {
   return pick(FIELD_LABELS[field.name], lang, field.label);
@@ -53,6 +55,14 @@ export function DynamicField({ field, value, onChange, error, extra }: Props) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const label = fieldLabel(field, lang);
+
+  if (field.name === "source_upload_id") {
+    return <UploadField value={value as string | undefined} onChange={onChange} />;
+  }
+
+  if (field.name === "fields" && field.type === "object") {
+    return <BusinessFields template={extra?.template} value={(value as Record<string, string>) ?? {}} onChange={onChange as (v: Record<string, string>) => void} error={error} />;
+  }
 
   if (field.name === "model" || field.name === "style") {
     return (

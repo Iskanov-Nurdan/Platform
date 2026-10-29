@@ -35,7 +35,10 @@ test("shows remaining generations counter", async () => {
   expect(await screen.findByText(/17/)).toBeInTheDocument();
 });
 
-test("P1 sections are marked as coming soon", () => {
+test("former P1 sections are working links", () => {
   renderWithProviders(<AppShell />);
-  expect(screen.getAllByText("Жакында").length).toBeGreaterThanOrEqual(3);
+  expect(screen.queryByText("Жакында")).toBeNull();
+  expect(screen.getByRole("link", { name: /Кесиптик өнүгүү/ })).toHaveAttribute("href", "/app/courses");
+  expect(screen.getByRole("link", { name: /Студенттерге жардам/ })).toHaveAttribute("href", "/app/students");
+  expect(screen.getByRole("link", { name: /Акысыз тесттер/ })).toHaveAttribute("href", "/app/self-tests");
 });
