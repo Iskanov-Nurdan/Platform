@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "accounts",
     "audit",
     "documents",
+    "billing",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
