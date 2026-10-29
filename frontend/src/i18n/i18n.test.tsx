@@ -1,0 +1,41 @@
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import i18n from "@/i18n";
+import { AppShell } from "@/layout/AppShell";
+import { server } from "@/test/server";
+import { renderWithProviders } from "@/test/utils";
+
+beforeEach(async () => {
+  await i18n.changeLanguage("ky");
+  server.use(
+    http.get("/api/v1/subscriptions/me/", () =>
+      HttpResponse.json({ plan: { code: "free", name_ky: "Акысыз", name_ru: "Бесплатный", monthly_generations: 20 }, used: 3, remaining: 17, period_end: "2026-11-01" }),
+    ),
+    http.patch("/api/v1/users/me/", () => HttpResponse.json({})),
+  );
+});
+
+test("switching language changes menu labels", async () => {
+  renderWithProviders(<AppShell />);
+  expect(screen.getByRole("link", { name: /Генераторлор/ })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "RU" }));
+  expect(await screen.findByRole("link", { name: /Генераторы/ })).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe("ru");
+  expect(localStorage.getItem("lang")).toBe("ru");
+});
+
+test("kyrgyz letters render", async () => {
+  renderWithProviders(<AppShell />);
+  expect(document.body.textContent).toMatch(/[ңөүҢӨҮ]/);
+});
+
+test("shows remaining generations counter", async () => {
+  renderWithProviders(<AppShell />);
+  expect(await screen.findByText(/17/)).toBeInTheDocument();
+});
+
+test("P1 sections are marked as coming soon", () => {
+  renderWithProviders(<AppShell />);
+  expect(screen.getAllByText("Жакында").length).toBeGreaterThanOrEqual(3);
+});

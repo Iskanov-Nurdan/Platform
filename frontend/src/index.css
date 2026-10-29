@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-feature-settings: "kern", "liga";
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 2px solid #1C2B5A; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
+
+@layer components {
+  /* exercise-book grid: used for the document sheet backdrop and the landing hero */
+  .grid-paper {
+    background-color: #FBFCFE;
+    background-image:
+      linear-gradient(#E3E9F4 1px, transparent 1px),
+      linear-gradient(90deg, #E3E9F4 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .page-title { @apply font-display text-[26px] font-medium leading-tight text-ink sm:text-[30px]; }
+  .section-title { @apply font-display text-lg font-medium text-ink; }
+}
+
+/* TipTap document styles */
+.doc-sheet .ProseMirror { outline: none; min-height: 60vh; }
+.doc-sheet .ProseMirror h1 { @apply mb-4 mt-2 font-display text-2xl font-medium leading-snug; }
+.doc-sheet .ProseMirror h2 { @apply mb-2 mt-7 text-xl font-semibold; }
+.doc-sheet .ProseMirror h3 { @apply mb-1.5 mt-5 text-lg font-semibold; }
+.doc-sheet .ProseMirror p { @apply my-2 leading-relaxed; }
+.doc-sheet .ProseMirror ul { @apply my-2 list-disc pl-6; }
+.doc-sheet .ProseMirror ol { @apply my-2 list-decimal pl-6; }
+.doc-sheet .ProseMirror li > p { @apply my-0.5; }
+.doc-sheet .ProseMirror table { @apply my-4 w-full border-collapse text-[15px]; table-layout: fixed; }
+.doc-sheet .ProseMirror th, .doc-sheet .ProseMirror td { @apply border border-paper-deep px-2.5 py-1.5 align-top; position: relative; }
+.doc-sheet .ProseMirror th { @apply bg-paper-tint text-left font-semibold; }
+.doc-sheet .ProseMirror .selectedCell::after { content: ""; position: absolute; inset: 0; background: rgba(28, 43, 90, 0.08); pointer-events: none; }
+.doc-sheet .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); @apply pointer-events-none float-left h-0 text-graphite-light; }
