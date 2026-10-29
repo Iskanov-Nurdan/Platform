@@ -90,6 +90,7 @@ export interface AttemptAnswerResult {
 export interface AttemptResult {
   id: string; test_id: string; title: string; variant_label: string; user_email: string; started_at: string; submitted_at: string | null;
   score: number; max_score: number; by_topic: Record<string, { score: number; max: number }>; answers: AttemptAnswerResult[];
+  can_review: boolean;
 }
 export interface AttemptListItem {
   id: string; test: string; title: string; variant_label: string; user_email: string; started_at: string; submitted_at: string | null;

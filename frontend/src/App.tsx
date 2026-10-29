@@ -1,4 +1,6 @@
 import { Route, Routes } from "react-router-dom";
+import { ResultPage } from "./features/assessments/ResultPage";
+import { TakeTestPage } from "./features/assessments/TakeTestPage";
 import { ProfilePage } from "./features/account/ProfilePage";
 import { useAuth } from "./features/auth/AuthContext";
 import { AuthProvider } from "./features/auth/AuthProvider";
@@ -38,6 +40,8 @@ export function App() {
           <Route path="documents" element={<LibraryPage />} />
           <Route path="documents/:id" element={<EditorPage />} />
           <Route path="profile" element={<ProfilePage />} />
+          <Route path="tests/:testId/take" element={<TakeTestPage />} />
+          <Route path="attempts/:id" element={<ResultPage />} />
         </Route>
       </Routes>
     </AuthProvider>

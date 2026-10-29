@@ -1,3 +1,5 @@
+import uuid
+
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -18,6 +20,16 @@ def publish_test(request):
     tests = publish(doc)
     log_action(request.user, "test.publish", target=doc, ip=client_ip(request))
     return Response([{"id": str(t.id), "variant_label": t.variant_label} for t in tests], status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+def tests_of_document(request):
+    try:
+        doc_id = uuid.UUID(request.query_params.get("document_id", ""))
+    except ValueError:
+        return Response([])
+    qs = Test.objects.filter(owner=request.user, document_id=doc_id, is_published=True).order_by("variant_label")
+    return Response([{"id": str(t.id), "variant_label": t.variant_label, "published_at": t.published_at} for t in qs])
 
 
 @api_view(["GET"])
@@ -57,7 +69,7 @@ def attempt_detail(request, pk):
     attempt = _visible_attempt(request, pk)
     if attempt.submitted_at is None:
         return Response({"id": str(attempt.id), "test_id": str(attempt.test_id), "started_at": attempt.started_at, "submitted_at": None})
-    return Response(attempt_result(attempt))
+    return Response(attempt_result(attempt, request.user))
 
 
 @api_view(["POST"])
@@ -71,7 +83,7 @@ def submit(request, pk):
             return Response({"answers": "Ожидается список."}, status=400)
         responses = {str(a.get("question_id")): a.get("response") for a in answers if isinstance(a, dict)}
         grade(attempt, responses)
-    return Response(attempt_result(attempt))
+    return Response(attempt_result(attempt, request.user))
 
 
 @api_view(["POST"])
@@ -92,4 +104,4 @@ def review(request, pk):
     answer.save()
     recompute(attempt)
     log_action(request.user, "test.review", target=attempt, meta={"question": str(answer.question_id), "points": points}, ip=client_ip(request))
-    return Response(attempt_result(attempt))
+    return Response(attempt_result(attempt, request.user))

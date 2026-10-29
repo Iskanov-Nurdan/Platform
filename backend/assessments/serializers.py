@@ -17,7 +17,7 @@ class PublicTestSerializer(serializers.ModelSerializer):
         fields = ["id", "title", "variant_label", "time_limit_min", "questions"]
 
 
-def attempt_result(attempt: Attempt) -> dict:
+def attempt_result(attempt: Attempt, viewer=None) -> dict:
     answers = {a.question_id: a for a in attempt.answers.select_related("question__key")}
     out, by_topic = [], {}
     for q in attempt.test.questions.select_related("key"):
@@ -36,6 +36,7 @@ def attempt_result(attempt: Attempt) -> dict:
         "variant_label": attempt.test.variant_label, "user_email": attempt.user.email,
         "started_at": attempt.started_at, "submitted_at": attempt.submitted_at,
         "score": attempt.score, "max_score": attempt.max_score, "by_topic": by_topic, "answers": out,
+        "can_review": viewer is not None and attempt.test.owner_id == viewer.id,
     }
 
 

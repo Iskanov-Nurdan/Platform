@@ -37,6 +37,7 @@ export const endpoints = {
   folders: () => api.get<Folder[]>("/folders/").then((r) => r.data),
   createFolder: (name: string) => api.post<Folder>("/folders/", { name }).then((r) => r.data),
 
+  testsOfDocument: (document_id: string) => api.get<{ id: string; variant_label: string; published_at: string }[]>("/tests/", { params: { document_id } }).then((r) => r.data),
   publishTest: (document_id: string) => api.post<{ id: string; variant_label: string }[]>("/tests/publish/", { document_id }).then((r) => r.data),
   test: (id: string) => api.get<PublicTest>(`/tests/${id}/`).then((r) => r.data),
   testAttempts: (id: string) => api.get<AttemptListItem[]>(`/tests/${id}/attempts/`).then((r) => r.data),

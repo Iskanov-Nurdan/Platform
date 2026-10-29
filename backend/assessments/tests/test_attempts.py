@@ -182,3 +182,27 @@ def test_teacher_sees_attempts_of_own_test(auth, published):
     take(auth, tests[0]["id"], [])
     r = auth.get(f"/api/v1/tests/{tests[0]['id']}/attempts/")
     assert r.status_code == 200 and len(r.json()) == 1
+
+
+def test_result_says_who_can_review(auth, published, make_user, api):
+    _, tests = published
+    attempt_id, r = take(auth, tests[0]["id"], [])
+    assert r.json()["can_review"] is True
+    student = make_user(email="s2@example.com", roles=("registered", "student"))
+    api.force_authenticate(student)
+    _, r2 = take(api, tests[0]["id"], [])
+    assert r2.json()["can_review"] is False
+
+
+def test_list_published_tests_of_document(auth, published, make_user, api):
+    d, tests = published
+    r = auth.get(f"/api/v1/tests/?document_id={d.id}")
+    assert r.status_code == 200
+    assert [t["variant_label"] for t in r.json()] == ["A", "B"]
+    api.force_authenticate(make_user(email="z@example.com"))
+    assert api.get(f"/api/v1/tests/?document_id={d.id}").json() == []
+
+
+def test_list_tests_bad_document_id_is_empty(auth):
+    assert auth.get("/api/v1/tests/?document_id=nope").json() == []
+    assert auth.get("/api/v1/tests/").json() == []
