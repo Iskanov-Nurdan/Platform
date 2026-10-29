@@ -4,10 +4,13 @@ from django.db import models
 from common.models import BaseModel
 
 P0_GENERATORS = ["ktp", "umk", "syllabus", "lesson_plan", "presentation", "test"]
+ALL_GENERATORS = P0_GENERATORS + [
+    "exam", "module_work", "worksheet", "cards", "summary", "referat", "srs", "business_doc", "speech",
+]
 
 
 def default_generators():
-    return list(P0_GENERATORS)
+    return list(ALL_GENERATORS)
 
 
 class Plan(BaseModel):

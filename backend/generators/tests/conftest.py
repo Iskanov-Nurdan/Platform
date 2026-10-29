@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from ai.registry import register_template
 from ai.templates.common import doc, h, p
-from billing.models import Plan
+from billing.models import ALL_GENERATORS, Plan
 from generators import registry
 
 
@@ -54,5 +54,5 @@ def echo_type(db):
     )
     register_template("echo", echo_template)
     register_template("flaky", flaky_template)
-    Plan.objects.update(allowed_generators=["echo", "flaky", "ktp", "umk", "syllabus", "lesson_plan", "presentation", "test"])
+    Plan.objects.update(allowed_generators=["echo", "flaky"] + list(ALL_GENERATORS))
     yield
