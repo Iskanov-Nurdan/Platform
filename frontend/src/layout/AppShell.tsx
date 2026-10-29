@@ -30,10 +30,10 @@ function NavItem({ to, icon, children, onClick }: { to: string; icon: ReactNode;
 function SoonItem({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-3 px-3 py-2 text-[15px] text-graphite-light" aria-disabled="true">
+    <div className="flex items-center gap-3 px-3 py-1.5 text-sm text-graphite-light" aria-disabled="true">
       <span>{icon}</span>
-      <span className="flex-1">{children}</span>
-      <span className="rounded-full bg-paper-deep px-2 py-0.5 text-2xs text-graphite">{t("common.soon")}</span>
+      <span className="min-w-0 flex-1 leading-tight">{children}</span>
+      <span className="shrink-0 rounded-full bg-paper-deep px-2 py-0.5 text-2xs text-graphite">{t("common.soon")}</span>
     </div>
   );
 }
