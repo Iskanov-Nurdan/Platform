@@ -65,7 +65,7 @@ class GenerationJobViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, vie
         return GenerationJob.objects.filter(owner=self.request.user)
 
     def create(self, request):
-        s = JobCreateSerializer(data=request.data)
+        s = JobCreateSerializer(data=request.data, context={"user": request.user})
         s.is_valid(raise_exception=True)
         key = (request.headers.get("Idempotency-Key") or "")[:64] or None
         try:
@@ -113,7 +113,7 @@ def regenerate(request, pk):
         return Response({"detail": "Этот документ нельзя перегенерировать."}, status=400)
     params = {**(parent.parameters if parent else {}), **d.get("parameters", {})}
     gt = registry.get(generator_type)
-    ps = gt.params_serializer(data=params)
+    ps = gt.params_serializer(data=params, context={"user": request.user})
     if not ps.is_valid():
         return Response({"parameters": ps.errors}, status=400)
     from .serializers import _jsonable
@@ -128,3 +128,10 @@ def regenerate(request, pk):
         return _limit_error(e)
     job.refresh_from_db()
     return Response({"id": str(job.id), "status": job.status, "created_at": job.created_at}, status=status.HTTP_202_ACCEPTED)
+
+
+@api_view(["GET"])
+def business_templates(request):
+    from ai.templates.business_docs import catalog
+
+    return Response(catalog())

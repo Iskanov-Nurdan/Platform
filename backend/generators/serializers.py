@@ -18,7 +18,7 @@ class JobCreateSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         gt = registry.get(attrs["generator_type"])
-        ps = gt.params_serializer(data=attrs["parameters"])
+        ps = gt.params_serializer(data=attrs["parameters"], context=self.context)
         if not ps.is_valid():
             raise serializers.ValidationError({"parameters": ps.errors})
         attrs["parameters"] = _jsonable(ps.validated_data)

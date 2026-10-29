@@ -8,5 +8,6 @@ router.register("generation-jobs", views.GenerationJobViewSet, basename="generat
 
 urlpatterns = [
     path("generators/", views.generators_list),
+    path("business-templates/", views.business_templates),
     path("documents/<uuid:pk>/regenerate/", views.regenerate),
 ] + router.urls
