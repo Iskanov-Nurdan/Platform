@@ -49,6 +49,8 @@ INSTALLED_APPS = [
     "analytics",
     "uploads",
     "selftests",
+    "notifications",
+    "consultations",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

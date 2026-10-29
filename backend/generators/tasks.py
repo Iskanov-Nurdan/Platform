@@ -11,6 +11,7 @@ from ai.base import GenerationRequest, ProviderError
 from ai.registry import get_provider
 from billing.services import refund
 from documents.services import create_document, save_version
+from notifications.services import notify
 
 from . import registry
 from .models import GenerationJob
@@ -27,6 +28,7 @@ def _fail(job: GenerationJob, code: str, message: str) -> None:
     job.finished_at = timezone.now()
     job.save()
     refund(job.owner, job.id)
+    notify(job.owner, "generation_failed", "Генерация / Генерация: ката / ошибка", message[:200], f"/app/generators/{job.generator_type}")
 
 
 @shared_task(soft_time_limit=120, time_limit=150)
@@ -106,3 +108,4 @@ def _store_result(job, gt, target, out) -> None:
         job.status = "completed"
         job.finished_at = timezone.now()
         job.save()
+    notify(job.owner, "generation_completed", doc.title, "", f"/app/documents/{doc.id}")
