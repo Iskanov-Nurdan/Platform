@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "lesson_plans",
     "assessments",
     "exports",
+    "analytics",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

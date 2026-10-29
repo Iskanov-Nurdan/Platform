@@ -14,6 +14,7 @@ api_v1 = [
     path("", include("documents.urls")),
     path("", include("billing.urls")),
     path("", include("assessments.urls")),
+    path("", include("analytics.urls")),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("docs/", SpectacularSwaggerView.as_view(url_name="schema")),
 ]
@@ -22,3 +23,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/", include(api_v1)),
 ]
+
+admin.site.site_header = "Конструктивный учитель — администрирование"
+admin.site.site_title = "Конструктивный учитель"
+admin.site.index_title = "Панель управления"
