@@ -1,1 +1,14 @@
 .superpowers/
+.venv/
+node_modules/
+.env
+__pycache__/
+*.pyc
+dist/
+backups/
+media/
+staticfiles/
+logs/
+db.sqlite3
+test-results/
+playwright-report/
