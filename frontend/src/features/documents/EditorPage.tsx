@@ -125,7 +125,7 @@ function Editor({ doc }: { doc: DocumentFull }) {
       )}
 
       <div className="grid-paper min-h-[calc(100vh-64px)] px-2 py-6 sm:px-6 lg:px-10">
-        <div className="relative mx-auto max-w-[860px] rounded-[6px] border border-paper-deep bg-white shadow-[0_18px_50px_-30px_rgba(28,43,90,0.45)]">
+        <div className={`relative mx-auto rounded-[6px] ${content.type === "doc" ? "max-w-[860px]" : "max-w-[1120px]"} border border-paper-deep bg-white shadow-[0_18px_50px_-30px_rgba(28,43,90,0.45)]`}>
           {content.type === "doc" && (
             <TextEditor ref={textRef} initial={content as PMDoc} onChange={setContent} />
           )}
