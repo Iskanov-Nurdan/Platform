@@ -6,14 +6,19 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { endpoints } from "@/api/endpoints";
 import { useAuth } from "@/features/auth/AuthContext";
 import { cx } from "@/ui/cx";
+import { confirmLeave } from "@/lib/unsavedGuard";
 import { LanguageSwitch } from "./LanguageSwitch";
 
 function NavItem({ to, icon, children, onClick }: { to: string; icon: ReactNode; children: ReactNode; onClick?: () => void }) {
+  const { t } = useTranslation();
   return (
     <NavLink
       to={to}
       end={to === "/app"}
-      onClick={onClick}
+      onClick={(e) => {
+        if (!confirmLeave(t("editor.leaveWarning"))) return e.preventDefault();
+        onClick?.();
+      }}
       className={({ isActive }) =>
         cx(
           "flex items-center gap-3 rounded-ctl px-3 py-2 text-[15px] transition-colors",

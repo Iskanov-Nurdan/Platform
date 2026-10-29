@@ -1,4 +1,5 @@
 import random
+import secrets
 
 from django.db import transaction
 from django.utils import timezone
@@ -28,6 +29,18 @@ def _public_payload(q: dict) -> dict:
     return {}
 
 
+def _reissue_option_ids(q: dict) -> dict:
+    """Give options fresh random ids so the public payload carries no hint (e.g. "o0") about the answer."""
+    if q["kind"] not in ("single", "multiple") or not q.get("options"):
+        return q
+    mapping = {o["id"]: secrets.token_hex(6) for o in q["options"]}
+    options = [{**o, "id": mapping[o["id"]]} for o in q["options"]]
+    random.SystemRandom().shuffle(options)
+    answer = q.get("answer")
+    answer = mapping.get(answer, answer) if q["kind"] == "single" else [mapping.get(a, a) for a in (answer or [])]
+    return {**q, "options": options, "answer": answer}
+
+
 @transaction.atomic
 def publish(document) -> list[Test]:
     Test.objects.filter(document=document, is_published=True).update(is_published=False)
@@ -39,6 +52,7 @@ def publish(document) -> list[Test]:
             title=content.get("title") or document.title, time_limit_min=content.get("time_limit_min") or 30,
         )
         for order, q in enumerate(v["questions"]):
+            q = _reissue_option_ids(q)
             question = Question.objects.create(
                 test=test, order=order, kind=q["kind"], text=q.get("text", ""), difficulty=q["difficulty"],
                 thinking=q["thinking"], points=q.get("points", 1), topic=q.get("topic", ""), payload=_public_payload(q),

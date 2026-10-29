@@ -79,6 +79,14 @@ def run_generation(job_id: str) -> None:
         log.exception("generation %s crashed", job.id)
         return _fail(job, "internal_error", str(e))
 
+    try:
+        _store_result(job, gt, target, out)
+    except Exception as e:  # never leave a job stuck in processing with the unit charged
+        log.exception("generation %s failed while saving", job.id)
+        return _fail(job, "internal_error", str(e))
+
+
+def _store_result(job, gt, target, out) -> None:
     with transaction.atomic():
         if target:
             if job.mode == "translate":

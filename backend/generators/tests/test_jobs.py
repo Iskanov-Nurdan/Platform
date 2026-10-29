@@ -177,3 +177,13 @@ def test_generators_list_exposes_fields_schema(auth):
     assert fields["topic"]["type"] == "string" and fields["topic"]["required"] is True
     assert fields["count"]["type"] == "integer" and fields["count"]["min"] == 1 and fields["count"]["max"] == 5
     assert fields["level"]["type"] == "choice" and fields["level"]["choices"] == ["a", "b"]
+
+
+def test_failure_while_saving_result_marks_failed_and_refunds(auth, user):
+    from unittest import mock
+
+    with mock.patch("generators.tasks.create_document", side_effect=RuntimeError("db down")):
+        r = auth.post(URL, payload(), format="json")
+    job = GenerationJob.objects.get(id=r.json()["id"])
+    assert job.status == "failed" and job.error_code == "internal_error"
+    assert remaining(user) == 20

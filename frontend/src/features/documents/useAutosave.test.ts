@@ -50,3 +50,22 @@ test("saveNow flushes pending changes immediately", async () => {
   expect(save).toHaveBeenCalledWith("y");
   expect(result.current.state).toBe("saved");
 });
+
+test("flushes pending changes when the editor unmounts", async () => {
+  const save = vi.fn().mockResolvedValue(undefined);
+  const { rerender, unmount } = renderHook(({ v }) => useAutosave({ value: v, save, delayMs: 1500 }), { initialProps: { v: "a" } });
+  rerender({ v: "ab" });
+  unmount();
+  expect(save).toHaveBeenCalledWith("ab");
+});
+
+test("marks the app dirty while changes are unsaved", async () => {
+  const { isDirty } = await import("@/lib/unsavedGuard");
+  const save = vi.fn().mockResolvedValue(undefined);
+  const { rerender } = renderHook(({ v }) => useAutosave({ value: v, save, delayMs: 1000 }), { initialProps: { v: "a" } });
+  expect(isDirty()).toBe(false);
+  rerender({ v: "b" });
+  expect(isDirty()).toBe(true);
+  await act(async () => { vi.advanceTimersByTime(1000); });
+  expect(isDirty()).toBe(false);
+});

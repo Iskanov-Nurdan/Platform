@@ -152,3 +152,40 @@ def test_restore_after_autosave_snapshots_draft_first(auth, user):
     assert d.current_version == 3
     assert d.versions.get(number=2).content == doc_content("draft")
     assert d.content == doc_content()
+
+
+def test_patch_does_not_clobber_version_bumped_concurrently(auth, user):
+    """A regeneration finishing between the PATCH's read and write must not be rolled back."""
+    from unittest import mock
+
+    from documents.serializers import DocumentSerializer
+    from documents.services import save_version
+
+    d = make_doc(user)
+    real_validate = DocumentSerializer.validate
+
+    def validate_and_race(self, attrs):
+        save_version(Document.objects.get(pk=d.pk), doc_content("regenerated"), user, note="regenerate:full")
+        return real_validate(self, attrs)
+
+    with mock.patch.object(DocumentSerializer, "validate", validate_and_race):
+        r = auth.patch(f"/api/v1/documents/{d.id}/", {"title": "Жаңы аталыш"}, format="json")
+    assert r.status_code == 200
+    d.refresh_from_db()
+    assert d.current_version == 2
+    assert d.content == doc_content("regenerated")
+    assert d.title == "Жаңы аталыш"
+    # and versioning still works afterwards
+    auth.patch(f"/api/v1/documents/{d.id}/", {"content": doc_content("v3")}, format="json")
+    d.refresh_from_db()
+    assert d.current_version == 3
+
+
+def test_save_version_survives_stale_current_version(user):
+    from documents.services import save_version
+
+    d = make_doc(user)
+    save_version(d, doc_content("v2"), user)
+    Document.objects.filter(pk=d.pk).update(current_version=1)  # stale write from elsewhere
+    save_version(Document.objects.get(pk=d.pk), doc_content("v3"), user)
+    assert sorted(d.versions.values_list("number", flat=True)) == [1, 2, 3]

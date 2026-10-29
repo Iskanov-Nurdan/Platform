@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import Max
 
 from .models import Document, DocumentVersion
 
@@ -8,7 +9,8 @@ def save_version(doc: Document, content: dict, user, note: str = "") -> Document
     """Record `content` as a new version. An unversioned autosaved draft is snapshotted first so it is never lost."""
     doc = Document.objects.select_for_update().get(pk=doc.pk)
     latest = doc.versions.order_by("-number").first()
-    number = doc.current_version
+    # derive from stored versions, never from a possibly stale current_version
+    number = doc.versions.aggregate(m=Max("number"))["m"] or 0
     if latest and doc.content != latest.content and doc.content != content:
         number += 1
         latest = DocumentVersion.objects.create(

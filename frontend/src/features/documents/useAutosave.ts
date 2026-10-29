@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { setDirty } from "@/lib/unsavedGuard";
 
 export type SaveState = "saved" | "saving" | "unsaved" | "error";
 
@@ -54,7 +55,19 @@ export function useAutosave<T>({ value, save, delayMs = 1500, retryMs = 5000, en
     timer.current = setTimeout(() => void flush(), delayMs);
   }, [value, delayMs, flush, enabled]);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    setDirty(state !== "saved");
+  }, [state]);
+
+  // leaving the editor (in-app navigation) must not drop edits still waiting for the debounce or a retry
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      setDirty(false);
+      if (JSON.stringify(latest.current) !== saved.current) void saveRef.current(latest.current).catch(() => {});
+    },
+    [],
+  );
 
   useEffect(() => {
     const onUnload = (e: BeforeUnloadEvent) => {

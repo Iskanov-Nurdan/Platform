@@ -1,4 +1,5 @@
 from django.db.models import Q
+from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -64,11 +65,13 @@ class DocumentViewSet(viewsets.ModelViewSet):
         content = data.pop("content", None)
         note = data.pop("note", "")
         autosave = data.pop("autosave", False)
-        for k, v in data.items():
-            setattr(doc, k, v)
+        # write only the fields this request changes; a full save() would roll back a concurrent save_version
+        fields = dict(data)
         if content is not None and autosave:
-            doc.content = content
-        doc.save()
+            fields["content"] = content
+        if fields:
+            Document.objects.filter(pk=doc.pk).update(**fields, updated_at=timezone.now())
+        doc.refresh_from_db()
         if content is not None and not autosave:
             save_version(doc, content, request.user, note)
             doc.refresh_from_db()

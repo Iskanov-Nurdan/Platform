@@ -37,7 +37,9 @@ export function TakeTestPage() {
       const end = Date.now() + test.data.time_limit_min * 60_000;
       setDeadline(end);
       setLeft(Math.ceil((end - Date.now()) / 1000));
-    } catch {
+    } catch (err) {
+      const r = (err as { response?: { status?: number; data?: { attempt_id?: string } } }).response;
+      if (r?.status === 409 && r.data?.attempt_id) return nav(`/app/attempts/${r.data.attempt_id}`, { replace: true });
       toast.show({ kind: "error", text: t("common.error") });
     } finally {
       setBusy(false);

@@ -51,6 +51,14 @@ def attempts(request):
         qs = Attempt.objects.filter(user=request.user).select_related("test", "user")
         return Response(AttemptListSerializer(qs, many=True).data)
     test = get_object_or_404(Test, pk=request.data.get("test_id"), is_published=True)
+    if test.owner_id != request.user.id:
+        # results reveal correct answers, so a student gets one submitted attempt; the author may retake freely
+        done = test.attempts.filter(user=request.user, submitted_at__isnull=False).first()
+        if done:
+            return Response({"code": "already_submitted", "attempt_id": str(done.id)}, status=409)
+        open_attempt = test.attempts.filter(user=request.user, submitted_at__isnull=True).first()
+        if open_attempt:
+            return Response({"id": str(open_attempt.id), "test_id": str(test.id), "started_at": open_attempt.started_at})
     attempt = Attempt.objects.create(test=test, user=request.user)
     return Response({"id": str(attempt.id), "test_id": str(test.id), "started_at": attempt.started_at}, status=status.HTTP_201_CREATED)
 

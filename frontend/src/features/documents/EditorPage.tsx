@@ -12,6 +12,7 @@ import { Input } from "@/ui/Field";
 import { Modal } from "@/ui/Modal";
 import { Spinner } from "@/ui/Spinner";
 import { useToast } from "@/ui/Toast";
+import { confirmLeave } from "@/lib/unsavedGuard";
 import { ExportMenu } from "./ExportMenu";
 import { RegenerateMenu } from "./RegenerateMenu";
 import { TextEditor, type TextEditorHandle } from "./TextEditor";
@@ -90,7 +91,7 @@ function Editor({ doc }: { doc: DocumentFull }) {
   return (
     <div className="-mx-4 -my-6 sm:-mx-6 lg:-mx-10 lg:-my-10">
       <div className="flex flex-wrap items-center gap-3 border-b border-paper-deep bg-paper px-4 py-3 sm:px-6 lg:px-10">
-        <Link to="/app/documents" aria-label={t("common.back")} className="rounded-ctl p-1.5 text-graphite hover:bg-paper-tint hover:text-ink"><ArrowLeft className="h-5 w-5" /></Link>
+        <Link to="/app/documents" onClick={(e) => !confirmLeave(t("editor.leaveWarning")) && e.preventDefault()} aria-label={t("common.back")} className="rounded-ctl p-1.5 text-graphite hover:bg-paper-tint hover:text-ink"><ArrowLeft className="h-5 w-5" /></Link>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -127,8 +128,9 @@ function Editor({ doc }: { doc: DocumentFull }) {
       <div className="grid-paper min-h-[calc(100vh-64px)] px-2 py-6 sm:px-6 lg:px-10">
         <div className={`relative mx-auto rounded-[6px] ${content.type === "doc" ? "max-w-[860px]" : "max-w-[1120px]"} border border-paper-deep bg-white shadow-[0_18px_50px_-30px_rgba(28,43,90,0.45)]`}>
           {content.type === "doc" && (
-            <TextEditor ref={textRef} initial={content as PMDoc} onChange={setContent} />
+            <TextEditor ref={textRef} initial={content as PMDoc} onChange={setContent} readOnly={regen.busy} />
           )}
+          {content.type !== "doc" && regen.busy && <div className="absolute inset-0 z-10 cursor-wait rounded-[6px] bg-white/60" aria-hidden />}
           {content.type === "presentation" && (
             <PresentationEditor key={epoch} content={content as PresentationContent} onChange={setContent} busy={regen.busy}
               onRegenerateSlide={(id) => regen.run({ section: id }, autosave.saveNow)} />

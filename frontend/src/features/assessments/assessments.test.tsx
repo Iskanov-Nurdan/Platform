@@ -159,3 +159,14 @@ test("teacher can score a long answer", async () => {
 });
 
 export type { DocumentFull, TestContent };
+
+test("a student who already submitted is sent to their result", async () => {
+  server.use(
+    http.get("/api/v1/tests/t1/", () => HttpResponse.json(publicTest)),
+    http.post("/api/v1/test-attempts/", () => HttpResponse.json({ code: "already_submitted", attempt_id: "at1" }, { status: 409 })),
+    http.get("/api/v1/test-attempts/at1/", () => HttpResponse.json(result())),
+  );
+  renderTake();
+  await userEvent.click(await screen.findByRole("button", { name: "Начать тест" }));
+  expect(await screen.findByText("1 из 5 баллов")).toBeInTheDocument();
+});

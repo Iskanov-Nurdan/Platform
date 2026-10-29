@@ -30,6 +30,17 @@ def published(auth):
     return d, r.json()
 
 
+def to_public(q, public_q, value):
+    """Translate content option ids into the ids the published question exposes (matched by option text)."""
+    if q["kind"] not in ("single", "multiple"):
+        return value
+    text_of = {o["id"]: o["text"] for o in q["options"]}
+    pub = {o["text"]: o["id"] for o in public_q["payload"]["options"]}
+    if q["kind"] == "single":
+        return pub[text_of[value]]
+    return [pub[text_of[v]] for v in value]
+
+
 def correct_response(q):
     """Build the correct response for a content question (teacher view)."""
     return q["answer"][0] if q["kind"] == "short" else q["answer"]
@@ -88,10 +99,10 @@ def test_grade_each_closed_kind(auth, published, kind):
     public = auth.get(f"/api/v1/tests/{tests[0]['id']}/").json()["questions"]
     idx = next(i for i, q in enumerate(content_qs) if q["kind"] == kind)
     qid = public[idx]["id"]
-    _, r = take(auth, tests[0]["id"], [{"question_id": qid, "response": correct_response(content_qs[idx])}])
+    _, r = take(auth, tests[0]["id"], [{"question_id": qid, "response": to_public(content_qs[idx], public[idx], correct_response(content_qs[idx]))}])
     ans = next(a for a in r.json()["answers"] if a["question_id"] == qid)
     assert ans["is_correct"] is True and ans["points_awarded"] == content_qs[idx]["points"]
-    _, r = take(auth, tests[0]["id"], [{"question_id": qid, "response": wrong_response(content_qs[idx])}])
+    _, r = take(auth, tests[0]["id"], [{"question_id": qid, "response": to_public(content_qs[idx], public[idx], wrong_response(content_qs[idx]))}])
     ans = next(a for a in r.json()["answers"] if a["question_id"] == qid)
     assert ans["is_correct"] is False and ans["points_awarded"] == 0
 
@@ -206,3 +217,32 @@ def test_list_published_tests_of_document(auth, published, make_user, api):
 def test_list_tests_bad_document_id_is_empty(auth):
     assert auth.get("/api/v1/tests/?document_id=nope").json() == []
     assert auth.get("/api/v1/tests/").json() == []
+
+
+def test_public_option_ids_do_not_reveal_answers(auth, published):
+    d, tests = published
+    content_qs = d.content["variants"][0]["questions"]
+    public = auth.get(f"/api/v1/tests/{tests[0]['id']}/").json()["questions"]
+    for cq, pq in zip(content_qs, public):
+        if cq["kind"] in ("single", "multiple"):
+            public_ids = {o["id"] for o in pq["payload"]["options"]}
+            assert public_ids.isdisjoint({o["id"] for o in cq["options"]})
+            assert all(len(i) >= 8 for i in public_ids)
+
+
+def test_student_cannot_retake_after_seeing_answers(published, make_user, api):
+    _, tests = published
+    api.force_authenticate(make_user(email="cheat@example.com", roles=("registered", "student")))
+    first_id, r = take(api, tests[0]["id"], [])
+    assert r.status_code == 200
+    again = api.post("/api/v1/test-attempts/", {"test_id": tests[0]["id"]}, format="json")
+    assert again.status_code == 409
+    assert again.json()["attempt_id"] == first_id
+
+
+def test_unfinished_attempt_is_resumed_not_duplicated(published, make_user, api):
+    _, tests = published
+    api.force_authenticate(make_user(email="slow@example.com", roles=("registered", "student")))
+    a1 = api.post("/api/v1/test-attempts/", {"test_id": tests[0]["id"]}, format="json")
+    a2 = api.post("/api/v1/test-attempts/", {"test_id": tests[0]["id"]}, format="json")
+    assert a1.json()["id"] == a2.json()["id"]
