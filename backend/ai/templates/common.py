@@ -32,10 +32,11 @@ def bp(label: str, value: str) -> dict:
     return p([text(f"{label}: ", bold=True), text(value)])
 
 
-def h(level: int, s: str, section: str | None = None) -> dict:
+def h(level: int, s: str, section: str | None = None, **extra) -> dict:
     attrs = {"level": level}
     if section:
         attrs["section"] = section
+    attrs.update(extra)
     return {"type": "heading", "attrs": attrs, "content": _inline(s)}
 
 

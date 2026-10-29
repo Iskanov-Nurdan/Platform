@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "documents",
     "billing",
     "generators",
+    "lesson_plans",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
