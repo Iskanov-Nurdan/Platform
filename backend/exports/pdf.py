@@ -4,7 +4,7 @@ from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
-from reportlab.lib.pagesizes import A4
+from reportlab.lib.pagesizes import A4, A5
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
@@ -60,7 +60,10 @@ def _markup(runs) -> str:
 def render(document, answers: bool = False) -> bytes:
     _register()
     buf = io.BytesIO()
-    pdf = SimpleDocTemplate(buf, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=16 * mm,
+    pr = (document.meta or {}).get("print") or {}
+    size = A5 if pr.get("page") == "A5" else A4
+    margin = float(pr.get("margins_mm", 18)) * mm
+    pdf = SimpleDocTemplate(buf, pagesize=size, leftMargin=margin, rightMargin=margin, topMargin=margin, bottomMargin=margin,
                             title=document.title, author="Конструктивный учитель")
     story = []
     for block in walk(to_doc(document, answers)):

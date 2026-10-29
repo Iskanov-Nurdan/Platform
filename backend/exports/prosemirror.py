@@ -171,7 +171,14 @@ def test_to_doc(content: dict, lang: str, answers: bool = False) -> dict:
     return {"type": "doc", "content": nodes}
 
 
+def strip_answers(doc: dict) -> dict:
+    """Drop paragraphs marked as teacher answers (worksheets, cards)."""
+    return {**doc, "content": [n for n in doc.get("content", []) if not (n.get("attrs") or {}).get("answer")]}
+
+
 def to_doc(document, answers: bool = False) -> dict:
+    if document.doc_type in ("worksheet", "cards") and not answers:
+        return strip_answers(document.content)
     if document.doc_type == "presentation":
         return presentation_to_doc(document.content, document.language)
     if document.doc_type == "test":

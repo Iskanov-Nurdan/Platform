@@ -16,6 +16,13 @@ class FolderSerializer(serializers.ModelSerializer):
         return value
 
 
+class PrintSettingsSerializer(serializers.Serializer):
+    page = serializers.ChoiceField(choices=["A4", "A5"])
+    per_sheet = serializers.ChoiceField(choices=[1, 2, 4, 6, 8])
+    margins_mm = serializers.IntegerField(min_value=5, max_value=25)
+    answers = serializers.BooleanField()
+
+
 class DocumentListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Document
@@ -25,12 +32,13 @@ class DocumentListSerializer(serializers.ModelSerializer):
 class DocumentSerializer(serializers.ModelSerializer):
     note = serializers.CharField(write_only=True, required=False, allow_blank=True, max_length=255)
     autosave = serializers.BooleanField(write_only=True, required=False, default=False)
+    meta_print = PrintSettingsSerializer(write_only=True, required=False)
 
     class Meta:
         model = Document
         fields = [
             "id", "title", "doc_type", "language", "folder", "content", "meta",
-            "current_version", "source_job_id", "created_at", "updated_at", "note", "autosave",
+            "current_version", "source_job_id", "created_at", "updated_at", "note", "autosave", "meta_print",
         ]
         read_only_fields = ["id", "current_version", "source_job_id", "meta", "created_at", "updated_at"]
 

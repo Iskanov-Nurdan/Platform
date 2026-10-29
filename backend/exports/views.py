@@ -8,12 +8,13 @@ from rest_framework.response import Response
 from audit.services import client_ip, log_action
 from documents.models import Document
 
-from . import docx, pdf, pptx
+from . import cards_pdf, docx, pdf, pptx, xlsx
 
 MIME = {
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "pdf": "application/pdf",
     "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 }
 
 
@@ -28,13 +29,17 @@ def export_document(request, pk):
     fmt = request.query_params.get("format", "docx")
     answers = request.query_params.get("answers") in ("1", "true")
     if fmt not in MIME:
-        return Response({"detail": "Формат должен быть docx, pdf или pptx."}, status=400)
+        return Response({"detail": "Формат должен быть docx, pdf, pptx или xlsx."}, status=400)
     if fmt == "pptx" and doc.doc_type != "presentation":
         return Response({"detail": "PPTX доступен только для презентаций."}, status=400)
+    if fmt == "xlsx" and doc.doc_type != "ktp":
+        return Response({"detail": "XLSX доступен для КТП."}, status=400)
     if fmt == "docx":
         data = docx.render(doc, answers)
     elif fmt == "pdf":
-        data = pdf.render(doc, answers)
+        data = cards_pdf.render(doc, answers) if doc.doc_type == "cards" else pdf.render(doc, answers)
+    elif fmt == "xlsx":
+        data = xlsx.ktp(doc)
     else:
         data = pptx.render(doc)
     log_action(request.user, "document.export", target=doc, meta={"format": fmt, "answers": answers}, ip=client_ip(request))

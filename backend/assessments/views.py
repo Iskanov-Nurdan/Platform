@@ -113,3 +113,18 @@ def review(request, pk):
     recompute(attempt)
     log_action(request.user, "test.review", target=attempt, meta={"question": str(answer.question_id), "points": points}, ip=client_ip(request))
     return Response(attempt_result(attempt, request.user))
+
+
+@api_view(["GET"])
+def export_attempts(request, pk):
+    from django.http import HttpResponse
+
+    from exports.xlsx import attempts as attempts_xlsx
+
+    test = get_object_or_404(Test, pk=pk, owner=request.user)
+    rows = [attempt_result(a, request.user) for a in test.attempts.filter(submitted_at__isnull=False).select_related("user", "test")]
+    for r in rows:
+        r["submitted_at"] = r["submitted_at"].strftime("%d.%m.%Y %H:%M") if r["submitted_at"] else ""
+    resp = HttpResponse(attempts_xlsx(test, rows), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    resp["Content-Disposition"] = "attachment; filename*=UTF-8''results.xlsx"
+    return resp

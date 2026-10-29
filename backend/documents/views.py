@@ -65,6 +65,9 @@ class DocumentViewSet(viewsets.ModelViewSet):
         content = data.pop("content", None)
         note = data.pop("note", "")
         autosave = data.pop("autosave", False)
+        meta_print = data.pop("meta_print", None)
+        if meta_print is not None:
+            data["meta"] = {**doc.meta, "print": dict(meta_print)}
         # write only the fields this request changes; a full save() would roll back a concurrent save_version
         fields = dict(data)
         if content is not None and autosave:
