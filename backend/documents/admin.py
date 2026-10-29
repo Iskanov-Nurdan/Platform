@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Document, DocumentVersion, Folder
+from .models import Document, DocumentVersion, Folder, Template
 
 
 class VersionInline(admin.TabularInline):
@@ -23,3 +23,9 @@ class DocumentAdmin(admin.ModelAdmin):
 @admin.register(Folder)
 class FolderAdmin(admin.ModelAdmin):
     list_display = ("name", "owner", "created_at")
+
+
+@admin.register(Template)
+class TemplateAdmin(admin.ModelAdmin):
+    list_display = ("title", "doc_type", "owner", "is_institution")
+    list_filter = ("doc_type", "is_institution")

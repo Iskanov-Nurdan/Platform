@@ -72,3 +72,37 @@ class DocumentVersion(BaseModel):
         verbose_name_plural = "версии документов"
         ordering = ["-number"]
         constraints = [models.UniqueConstraint(fields=["document", "number"], name="uniq_doc_version")]
+
+
+class Template(BaseModel):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="templates")
+    doc_type = models.CharField(max_length=32, choices=DOC_TYPES)
+    title = models.CharField("название", max_length=255)
+    content = models.JSONField()
+    is_institution = models.BooleanField("шаблон учреждения (виден всем)", default=False)
+
+    class Meta:
+        verbose_name = "шаблон"
+        verbose_name_plural = "шаблоны"
+        ordering = ["title"]
+
+    def __str__(self):
+        return self.title
+
+
+class GeneratorPreset(BaseModel):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="generator_presets")
+    generator_type = models.CharField(max_length=32)
+    name = models.CharField(max_length=120)
+    parameters = models.JSONField(default=dict)
+
+    class Meta:
+        ordering = ["name"]
+
+
+class Favorite(BaseModel):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="favorite_tools")
+    generator_type = models.CharField(max_length=32)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["owner", "generator_type"], name="uniq_favorite")]
