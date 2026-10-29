@@ -9,6 +9,7 @@ api_v1 = [
     path("health/", health),
     path("auth/", include(auth_urls)),
     path("users/", include(user_urls)),
+    path("", include("generators.urls")),
     path("", include("documents.urls")),
     path("", include("billing.urls")),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),

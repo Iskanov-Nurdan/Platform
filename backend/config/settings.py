@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "audit",
     "documents",
     "billing",
+    "generators",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -141,6 +142,7 @@ CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_TASK_ALWAYS_EAGER", TESTING)
 CELERY_TASK_EAGER_PROPAGATES = False
 
 AI_PROVIDER = env("AI_PROVIDER", "mock")
+GENERATION_RETRY_BASE_SECONDS = 0 if TESTING else 2
 MOCK_AI_DELAY_SECONDS = 0 if TESTING else float(env("MOCK_AI_DELAY_SECONDS", "2"))
 
 EMAIL_BACKEND = env("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
