@@ -65,7 +65,7 @@ def doc(*nodes) -> dict:
     flat = []
     for n in nodes:
         if isinstance(n, list):
-            flat.extend(n)
+            flat.extend(x for x in n if x)
         elif n:
             flat.append(n)
     return {"type": "doc", "content": flat}
@@ -84,3 +84,31 @@ def disclaimer(lang: str) -> dict:
             )
         ]
     )
+
+
+LONGER = {
+    "ky": "Кошумча: бул бөлүмдү окуучулардын даярдык деңгээлине жараша өзгөртүүгө болот; практикалык мисалдарды жергиликтүү турмуштан алуу сунушталат, ал эми ар бир этаптын аягында кыскача кайтарым байланыш уюштуруу пайдалуу.",
+    "ru": "Дополнительно: раздел можно адаптировать к уровню подготовки учащихся; практические примеры рекомендуется брать из местного контекста, а в конце каждого этапа полезно организовать короткую обратную связь.",
+}
+
+
+def apply_mode(content: dict, mode: str, lang: str) -> dict:
+    """Generic shorter/longer transform for ProseMirror docs: per heading-delimited section."""
+    if mode not in ("shorter", "longer"):
+        return content
+    out, para_seen = [], False
+    nodes = content.get("content", [])
+    for i, n in enumerate(nodes):
+        if n["type"] == "heading":
+            para_seen = False
+            out.append(n)
+            continue
+        if mode == "shorter" and n["type"] == "paragraph":
+            if para_seen:
+                continue
+            para_seen = True
+        out.append(n)
+        next_is_heading = i + 1 >= len(nodes) or nodes[i + 1]["type"] == "heading"
+        if mode == "longer" and next_is_heading and i > 0:
+            out.append(p(LONGER[lang]))
+    return {**content, "content": out}
