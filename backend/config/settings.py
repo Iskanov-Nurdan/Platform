@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "generators",
     "lesson_plans",
     "assessments",
+    "exports",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -112,6 +113,8 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_PAGINATION_CLASS": "common.pagination.DefaultPagination",
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # ?format= is our export parameter, not DRF renderer selection
+    "URL_FORMAT_OVERRIDE": None,
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",

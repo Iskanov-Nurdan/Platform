@@ -10,6 +10,7 @@ api_v1 = [
     path("auth/", include(auth_urls)),
     path("users/", include(user_urls)),
     path("", include("generators.urls")),
+    path("", include("exports.urls")),
     path("", include("documents.urls")),
     path("", include("billing.urls")),
     path("", include("assessments.urls")),
