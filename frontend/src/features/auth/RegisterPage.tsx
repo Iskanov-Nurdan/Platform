@@ -1,0 +1,64 @@
+import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router-dom";
+import type { Lang } from "@/api/types";
+import { AuthLayout } from "@/layout/AuthLayout";
+import { Button } from "@/ui/Button";
+import { Input, Select } from "@/ui/Field";
+import { useAuth } from "./AuthContext";
+
+type Errors = Partial<Record<"full_name" | "email" | "password" | "form", string>>;
+
+export function RegisterPage() {
+  const { t, i18n } = useTranslation();
+  const { register } = useAuth();
+  const nav = useNavigate();
+  const [form, setForm] = useState({ full_name: "", email: "", password: "", language: (i18n.language as Lang) || "ky" });
+  const [errors, setErrors] = useState<Errors>({});
+  const [busy, setBusy] = useState(false);
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const errs: Errors = {};
+    if (!form.full_name.trim()) errs.full_name = t("common.required");
+    if (!form.email.trim()) errs.email = t("common.required");
+    if (!form.password) errs.password = t("common.required");
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    setBusy(true);
+    try {
+      await register({ ...form, email: form.email.trim(), full_name: form.full_name.trim() });
+      nav("/app", { replace: true });
+    } catch (err) {
+      const data = (err as { response?: { data?: Record<string, string[] | string> } }).response?.data;
+      if (data && typeof data === "object") {
+        const pick = (k: string) => (Array.isArray(data[k]) ? (data[k] as string[])[0] : (data[k] as string | undefined));
+        setErrors({ email: pick("email"), password: pick("password"), full_name: pick("full_name"), form: pick("detail") ?? pick("non_field_errors") });
+      } else {
+        setErrors({ form: t("common.networkError") });
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthLayout
+      title={t("auth.registerTitle")}
+      footer={<>{t("auth.haveAccount")} <Link className="font-medium text-ink underline underline-offset-4" to="/login">{t("auth.login")}</Link></>}
+    >
+      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+        <Input label={t("auth.fullName")} autoComplete="name" value={form.full_name} onChange={set("full_name")} error={errors.full_name} required />
+        <Input label={t("auth.email")} type="email" autoComplete="email" value={form.email} onChange={set("email")} error={errors.email} required />
+        <Input label={t("auth.password")} type="password" autoComplete="new-password" value={form.password} onChange={set("password")} error={errors.password} hint={t("auth.passwordHint")} required />
+        <Select label={t("auth.language")} value={form.language} onChange={set("language")}>
+          <option value="ky">{t("lang.ky")}</option>
+          <option value="ru">{t("lang.ru")}</option>
+        </Select>
+        {errors.form && <p role="alert" className="rounded-ctl bg-margin-soft px-3 py-2 text-sm text-margin">{errors.form}</p>}
+        <Button type="submit" size="lg" loading={busy}>{t("auth.register")}</Button>
+      </form>
+    </AuthLayout>
+  );
+}
