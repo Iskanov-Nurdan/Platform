@@ -2,10 +2,13 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from accounts.urls import auth_urls, user_urls
 from common.views import health
 
 api_v1 = [
     path("health/", health),
+    path("auth/", include(auth_urls)),
+    path("users/", include(user_urls)),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("docs/", SpectacularSwaggerView.as_view(url_name="schema")),
 ]
