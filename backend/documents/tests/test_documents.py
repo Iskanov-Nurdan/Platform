@@ -124,3 +124,31 @@ def test_invalid_content_shape_400(auth):
 
 def test_anonymous_401(api):
     assert api.get("/api/v1/documents/").status_code == 401
+
+
+def test_autosave_patch_does_not_create_version(auth, user):
+    d = make_doc(user)
+    r = auth.patch(f"/api/v1/documents/{d.id}/", {"content": doc_content("draft"), "autosave": True}, format="json")
+    assert r.status_code == 200
+    assert r.json()["current_version"] == 1
+    assert r.json()["content"] == doc_content("draft")
+    assert d.versions.count() == 1
+
+
+def test_explicit_version_after_autosave_keeps_single_new_version(auth, user):
+    d = make_doc(user)
+    auth.patch(f"/api/v1/documents/{d.id}/", {"content": doc_content("draft"), "autosave": True}, format="json")
+    r = auth.patch(f"/api/v1/documents/{d.id}/", {"content": doc_content("draft"), "note": "Бүттү"}, format="json")
+    assert r.json()["current_version"] == 2
+    assert d.versions.get(number=2).note == "Бүттү"
+    assert d.versions.get(number=2).content == doc_content("draft")
+
+
+def test_restore_after_autosave_snapshots_draft_first(auth, user):
+    d = make_doc(user)
+    auth.patch(f"/api/v1/documents/{d.id}/", {"content": doc_content("draft"), "autosave": True}, format="json")
+    auth.post(f"/api/v1/documents/{d.id}/versions/1/restore/")
+    d.refresh_from_db()
+    assert d.current_version == 3
+    assert d.versions.get(number=2).content == doc_content("draft")
+    assert d.content == doc_content()

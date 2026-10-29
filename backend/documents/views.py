@@ -63,10 +63,13 @@ class DocumentViewSet(viewsets.ModelViewSet):
         data = dict(s.validated_data)
         content = data.pop("content", None)
         note = data.pop("note", "")
+        autosave = data.pop("autosave", False)
         for k, v in data.items():
             setattr(doc, k, v)
+        if content is not None and autosave:
+            doc.content = content
         doc.save()
-        if content is not None and content != doc.content:
+        if content is not None and not autosave:
             save_version(doc, content, request.user, note)
             doc.refresh_from_db()
         return Response(DocumentSerializer(doc).data)

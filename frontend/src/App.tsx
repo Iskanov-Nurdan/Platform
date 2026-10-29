@@ -7,6 +7,8 @@ import { LoginPage } from "./features/auth/LoginPage";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { RequireAuth } from "./features/auth/RequireAuth";
 import { ResetPage } from "./features/auth/ResetPage";
+import { EditorPage } from "./features/documents/EditorPage";
+import { LibraryPage } from "./features/documents/LibraryPage";
 import { CatalogPage } from "./features/generators/CatalogPage";
 import { GeneratorFormPage } from "./features/generators/GeneratorFormPage";
 import { LandingPage } from "./features/landing/LandingPage";
@@ -33,6 +35,8 @@ export function App() {
           <Route index element={<WorkspacePage />} />
           <Route path="generators" element={<CatalogPage />} />
           <Route path="generators/:code" element={<GeneratorFormPage />} />
+          <Route path="documents" element={<LibraryPage />} />
+          <Route path="documents/:id" element={<EditorPage />} />
           <Route path="profile" element={<ProfilePage />} />
         </Route>
       </Routes>

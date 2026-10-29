@@ -24,12 +24,13 @@ class DocumentListSerializer(serializers.ModelSerializer):
 
 class DocumentSerializer(serializers.ModelSerializer):
     note = serializers.CharField(write_only=True, required=False, allow_blank=True, max_length=255)
+    autosave = serializers.BooleanField(write_only=True, required=False, default=False)
 
     class Meta:
         model = Document
         fields = [
             "id", "title", "doc_type", "language", "folder", "content", "meta",
-            "current_version", "source_job_id", "created_at", "updated_at", "note",
+            "current_version", "source_job_id", "created_at", "updated_at", "note", "autosave",
         ]
         read_only_fields = ["id", "current_version", "source_job_id", "meta", "created_at", "updated_at"]
 

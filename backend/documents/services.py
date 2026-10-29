@@ -4,12 +4,22 @@ from .models import Document, DocumentVersion
 
 
 @transaction.atomic
-def save_version(doc: Document, content: dict, user, note: str = "") -> DocumentVersion:
+def save_version(doc: Document, content: dict, user, note: str = "") -> DocumentVersion | None:
+    """Record `content` as a new version. An unversioned autosaved draft is snapshotted first so it is never lost."""
     doc = Document.objects.select_for_update().get(pk=doc.pk)
-    number = doc.current_version + 1
-    version = DocumentVersion.objects.create(
-        document=doc, number=number, title=doc.title, content=content, created_by=user, note=note
-    )
+    latest = doc.versions.order_by("-number").first()
+    number = doc.current_version
+    if latest and doc.content != latest.content and doc.content != content:
+        number += 1
+        latest = DocumentVersion.objects.create(
+            document=doc, number=number, title=doc.title, content=doc.content, created_by=user, note="autosave"
+        )
+    version = None
+    if latest is None or content != latest.content:
+        number += 1
+        version = DocumentVersion.objects.create(
+            document=doc, number=number, title=doc.title, content=content, created_by=user, note=note
+        )
     Document.objects.filter(pk=doc.pk).update(content=content, current_version=number)
     return version
 
