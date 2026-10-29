@@ -1,1 +1,1 @@
-from . import ktp, lesson_plan, syllabus, umk  # noqa: F401
+from . import ktp, lesson_plan, presentation, syllabus, umk  # noqa: F401
