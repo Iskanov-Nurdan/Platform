@@ -32,18 +32,35 @@ def get_subscription(user) -> Subscription:
     return sub
 
 
+def _org_membership(user):
+    from organizations.models import Membership
+
+    return Membership.objects.select_related("org__plan").filter(user=user).first()
+
+
 def effective_plan(user) -> Plan:
+    """Members of an organization use the organization's plan; everyone else their own subscription."""
+    m = _org_membership(user)
+    if m and m.org.plan:
+        return m.org.plan
     return get_subscription(user).plan
+
+
+def _pool(user) -> list:
+    m = _org_membership(user)
+    if m and m.org.plan:
+        return list(m.org.memberships.values_list("user_id", flat=True))
+    return [user.pk]
 
 
 def used(user) -> int:
     start, end = period_bounds()
-    total = UsageLedger.objects.filter(user=user, created_at__gte=start, created_at__lt=end).aggregate(s=Sum("amount"))["s"]
+    total = UsageLedger.objects.filter(user_id__in=_pool(user), created_at__gte=start, created_at__lt=end).aggregate(s=Sum("amount"))["s"]
     return max(total or 0, 0)
 
 
 def remaining(user) -> int:
-    return max(get_subscription(user).plan.monthly_generations - used(user), 0)
+    return max(effective_plan(user).monthly_generations - used(user), 0)
 
 
 def charge(user, job_id, generator_type: str) -> None:
@@ -51,9 +68,10 @@ def charge(user, job_id, generator_type: str) -> None:
         sub = Subscription.objects.select_for_update().select_related("plan").filter(user=user).first() or get_subscription(user)
         if UsageLedger.objects.filter(job_id=job_id, kind="charge").exists():
             return
-        if generator_type not in sub.plan.allowed_generators:
+        plan = effective_plan(user)
+        if generator_type not in plan.allowed_generators:
             raise GeneratorNotInPlan()
-        if used(user) >= sub.plan.monthly_generations:
+        if used(user) >= plan.monthly_generations:
             raise LimitExceeded()
         try:
             with transaction.atomic():

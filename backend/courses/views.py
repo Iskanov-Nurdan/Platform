@@ -22,7 +22,8 @@ def _lang(request):
 def _visible_courses(request):
     qs = Course.objects.filter(is_published=True)
     if request.user.is_authenticated:
-        return qs.filter(Q(access__in=["free", "paid"]) | Q(accesses__user=request.user) | Q(teacher=request.user)).distinct()
+        return qs.filter(Q(access__in=["free", "paid"]) | Q(accesses__user=request.user) | Q(teacher=request.user)
+                         | Q(organization__memberships__user=request.user)).distinct()
     return qs.filter(access__in=["free", "paid"])
 
 

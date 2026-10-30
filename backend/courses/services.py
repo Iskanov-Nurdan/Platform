@@ -12,6 +12,11 @@ def has_access(user, course) -> bool:
         return True
     if course.access == "free":
         return True
+    if course.access == "corporate" and course.organization_id:
+        from organizations.models import Membership
+
+        if Membership.objects.filter(user=user, org_id=course.organization_id).exists():
+            return True
     return CourseAccess.objects.filter(course=course, user=user).exists()
 
 

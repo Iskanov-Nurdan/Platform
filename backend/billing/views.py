@@ -4,7 +4,7 @@ from rest_framework.response import Response
 
 from .models import Plan
 from .serializers import PlanSerializer
-from .services import get_subscription, period_bounds, remaining, used
+from .services import effective_plan, get_subscription, period_bounds, remaining, used
 
 
 @api_view(["GET"])
@@ -13,7 +13,8 @@ def subscription_me(request):
     _, end = period_bounds()
     return Response(
         {
-            "plan": PlanSerializer(sub.plan).data,
+            "plan": PlanSerializer(effective_plan(request.user)).data,
+            "ends_at": sub.ends_at,
             "used": used(request.user),
             "remaining": remaining(request.user),
             "period_end": end,

@@ -25,3 +25,10 @@ class Membership(BaseModel):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["user"], name="one_org_per_user")]
+
+
+class Invite(BaseModel):
+    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="invites")
+    email = models.EmailField()
+    code = models.CharField(max_length=40, unique=True)
+    accepted_at = models.DateTimeField(null=True, blank=True)
