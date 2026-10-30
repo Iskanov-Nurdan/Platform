@@ -53,6 +53,7 @@ cd backend && .venv/bin/pytest -q                 # 312 тестов API и би
 cd backend && .venv/bin/python manage.py eval_generators   # эталонные сценарии генераторов (ky + ru)
 cd frontend && npx vitest run                     # 75 тестов компонентов
 cd frontend && npx playwright test                # 7 E2E-сценариев против http://localhost:8080
+python loadtest/loadtest.py --base http://localhost:8080 --users 50   # нагрузочный тест (docs/load-testing.md)
 # против dev-серверов: E2E_BASE_URL=http://localhost:5173 npx playwright test
 ```
 
@@ -85,7 +86,7 @@ cd frontend && npx playwright test                # 7 E2E-сценариев п�
 
 ## Документация
 
-`docs/architecture.md`, `docs/admin-guide.md`, `docs/ai-integration.md`, `docs/deployment.md` (HTTPS, CI/CD), `docs/services-and-costs.md`, `docs/known-limitations.md`.
+`docs/architecture.md`, `docs/admin-guide.md`, `docs/ai-integration.md`, `docs/deployment.md` (HTTPS, CI/CD), `docs/services-and-costs.md`, `docs/known-limitations.md`, `docs/load-testing.md`.
 
 ## Известные ограничения демо
 

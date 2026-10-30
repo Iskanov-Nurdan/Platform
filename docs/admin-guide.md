@@ -24,6 +24,10 @@
 `./scripts/backup.sh` — дамп PostgreSQL в `backups/` (14 последних). Восстановление:
 `gunzip -c backups/<файл>.sql.gz | docker compose exec -T db psql -U konstruktiv konstruktiv`.
 
+## Хранение и удаление данных
+
+`python manage.py purge_data` применяет сроки хранения из политики (`accounts/policy.py`): удалённые документы — 30 дней, уведомления и журнал — 180 дней, история генераций — 365 дней. Запускайте ежедневно (cron: `docker compose exec -T backend python manage.py purge_data`). Пользователь сам скачивает свои данные и удаляет аккаунт в профиле; записи о платежах сохраняются обезличенными.
+
 ## Журнал ошибок
 
 `backend/logs/errors.log` (в Docker — том `backend_logs`), ротация 5 × 5 МБ. При заданном `SENTRY_DSN` ошибки уходят в Sentry (нужен пакет `sentry-sdk`).
