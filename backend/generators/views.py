@@ -30,12 +30,19 @@ class GenerationThrottle(ScopedRateThrottle):
         return super().allow_request(request, view)
 
 
+class TooManyRunning(Exception):
+    code = "too_many_running"
+
+
 def _enqueue(user, *, generator_type, language, parameters, key=None, **extra):
     """Create a queued job and charge one unit atomically; returns (job, created)."""
     if key:
         existing = GenerationJob.objects.filter(owner=user, idempotency_key=key).first()
         if existing:
             return existing, False
+    running = GenerationJob.objects.filter(owner=user, status__in=["queued", "processing"]).count()
+    if running >= settings.MAX_CONCURRENT_GENERATIONS:
+        raise TooManyRunning()
     try:
         with transaction.atomic():
             job = GenerationJob.objects.create(
@@ -50,6 +57,8 @@ def _enqueue(user, *, generator_type, language, parameters, key=None, **extra):
 
 
 def _limit_error(e):
+    if isinstance(e, TooManyRunning):
+        return Response({"code": e.code, "detail": "Дождитесь завершения текущих генераций."}, status=429)
     code = 402 if isinstance(e, LimitExceeded) else 403
     return Response({"code": e.code, "detail": str(e) or e.code}, status=code)
 
@@ -70,7 +79,7 @@ class GenerationJobViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, vie
         key = (request.headers.get("Idempotency-Key") or "")[:64] or None
         try:
             job, created = _enqueue(request.user, key=key, **s.validated_data)
-        except (LimitExceeded, GeneratorNotInPlan) as e:
+        except (LimitExceeded, GeneratorNotInPlan, TooManyRunning) as e:
             return _limit_error(e)
         if created:
             log_action(request.user, "generation.create", target=job, meta={"type": job.generator_type}, ip=client_ip(request))
@@ -124,7 +133,7 @@ def regenerate(request, pk):
             request.user, generator_type=generator_type, language=language, parameters=_jsonable(ps.validated_data),
             target_document=doc, section=d.get("section") or "", mode=d["mode"], parent_job=parent,
         )
-    except (LimitExceeded, GeneratorNotInPlan) as e:
+    except (LimitExceeded, GeneratorNotInPlan, TooManyRunning) as e:
         return _limit_error(e)
     job.refresh_from_db()
     return Response({"id": str(job.id), "status": job.status, "created_at": job.created_at}, status=status.HTTP_202_ACCEPTED)

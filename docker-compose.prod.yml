@@ -1,0 +1,41 @@
+# Production overlay: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Requires DOMAIN, SECRET_KEY, POSTGRES_PASSWORD, PAYMENT_DEMO_ENABLED=false in .env.
+services:
+  backend:
+    environment:
+      DEBUG: "false"
+      HTTPS: "true"
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}
+      ALLOWED_HOSTS: ${DOMAIN:?set DOMAIN},backend
+      CSRF_TRUSTED_ORIGINS: https://${DOMAIN}
+      CORS_ALLOWED_ORIGINS: https://${DOMAIN}
+      FRONTEND_URL: https://${DOMAIN}
+      PAYMENT_DEMO_ENABLED: ${PAYMENT_DEMO_ENABLED:-false}
+  worker:
+    environment:
+      DEBUG: "false"
+      HTTPS: "true"
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}
+  frontend:
+    ports: !reset []
+  proxy:
+    image: nginx:1.27-alpine
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./deploy/nginx-https.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - certbot-www:/var/www/certbot:ro
+      - certbot-certs:/etc/letsencrypt:ro
+    depends_on: [frontend]
+    restart: unless-stopped
+  certbot:
+    image: certbot/certbot:v2.11.0
+    volumes:
+      - certbot-www:/var/www/certbot
+      - certbot-certs:/etc/letsencrypt
+    entrypoint: /bin/sh -c "trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done"
+
+volumes:
+  certbot-www:
+  certbot-certs:

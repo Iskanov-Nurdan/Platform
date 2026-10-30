@@ -185,6 +185,38 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 
+MAX_CONCURRENT_GENERATIONS = int(env("MAX_CONCURRENT_GENERATIONS", "2"))
+
+# --- production hardening (ТЗ §22) --------------------------------------------------------
+if not DEBUG and not TESTING:
+    from django.core.exceptions import ImproperlyConfigured
+
+    if len(SECRET_KEY) < 32 or "change-me" in SECRET_KEY or "insecure" in SECRET_KEY:
+        raise ImproperlyConfigured("Set a long random SECRET_KEY for production (DEBUG=false).")
+    HTTPS = env_bool("HTTPS", True)
+    SECURE_SSL_REDIRECT = HTTPS
+    SESSION_COOKIE_SECURE = HTTPS
+    CSRF_COOKIE_SECURE = HTTPS
+    SECURE_HSTS_SECONDS = 31536000 if HTTPS else 0
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = HTTPS
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_REFERRER_POLICY = "same-origin"
+    X_FRAME_OPTIONS = "DENY"
+
+if env("SENTRY_DSN"):
+    try:
+        import sentry_sdk
+
+        sentry_sdk.init(dsn=env("SENTRY_DSN"), traces_sample_rate=0.05, send_default_pii=False)
+    except ImportError:
+        pass
+
+if env("AWS_STORAGE_BUCKET_NAME"):
+    # S3-compatible storage for user files (requires django-storages[s3])
+    STORAGES["default"] = {"BACKEND": "storages.backends.s3.S3Storage"}
+    AWS_S3_ENDPOINT_URL = env("AWS_S3_ENDPOINT_URL")
+    AWS_STORAGE_BUCKET_NAME = env("AWS_STORAGE_BUCKET_NAME")
+
 LOG_DIR = BASE_DIR / "logs"
 LOG_DIR.mkdir(exist_ok=True)
 LOGGING = {
