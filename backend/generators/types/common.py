@@ -27,4 +27,10 @@ def resolve_source(params: dict, user) -> str:
         text = up.text
     if len(text) < 40:
         raise serializers.ValidationError({"source_text": "Вставьте текст (от 40 символов) или загрузите файл."})
+    if user is not None:
+        from billing.services import effective_plan
+
+        limit = effective_plan(user).max_input_chars
+        if len(text) > limit:
+            raise serializers.ValidationError({"source_text": f"Текст длиннее лимита тарифа ({limit} символов)."})
     return text[:MAX_SOURCE_CHARS]

@@ -24,7 +24,16 @@ def get_subscription(user) -> Subscription:
     sub = Subscription.objects.select_related("plan").filter(user=user).first()
     if sub is None:
         sub = Subscription.objects.create(user=user, plan=Plan.objects.get(code="free"))
+    elif sub.ends_at and sub.ends_at <= timezone.now() and sub.plan.code != "free":
+        # paid period is over: back to the free plan
+        sub.plan = Plan.objects.get(code="free")
+        sub.ends_at = None
+        sub.save(update_fields=["plan", "ends_at", "updated_at"])
     return sub
+
+
+def effective_plan(user) -> Plan:
+    return get_subscription(user).plan
 
 
 def used(user) -> int:

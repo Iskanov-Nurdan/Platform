@@ -12,6 +12,8 @@ x-backend-env: &backend-env
   AI_PROVIDER: ${AI_PROVIDER:-mock}
   MOCK_AI_DELAY_SECONDS: ${MOCK_AI_DELAY_SECONDS:-2}
   CELERY_TASK_ALWAYS_EAGER: "false"
+  PAYMENT_DEMO_SECRET: ${PAYMENT_DEMO_SECRET:-change-me-long-random}
+  PAYMENT_DEMO_ENABLED: ${PAYMENT_DEMO_ENABLED:-true}
   EMAIL_BACKEND: ${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
   EMAIL_HOST: ${EMAIL_HOST:-localhost}
   EMAIL_PORT: ${EMAIL_PORT:-587}

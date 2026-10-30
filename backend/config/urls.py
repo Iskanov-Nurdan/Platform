@@ -20,6 +20,7 @@ api_v1 = [
     path("", include("notifications.urls")),
     path("", include("consultations.urls")),
     path("", include("courses.urls")),
+    path("", include("payments.urls")),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("docs/", SpectacularSwaggerView.as_view(url_name="schema")),
 ]

@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "consultations",
     "organizations",
     "courses",
+    "payments",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -167,6 +168,9 @@ CELERY_TASK_EAGER_PROPAGATES = False
 UPLOAD_MAX_BYTES = 5 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
+
+PAYMENT_DEMO_SECRET = env("PAYMENT_DEMO_SECRET", "demo-secret-change-me")
+PAYMENT_DEMO_ENABLED = env_bool("PAYMENT_DEMO_ENABLED", True)
 
 AI_PROVIDER = env("AI_PROVIDER", "mock")
 GENERATION_RETRY_BASE_SECONDS = 0 if TESTING else 2

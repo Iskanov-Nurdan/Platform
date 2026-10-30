@@ -20,6 +20,10 @@ class Plan(BaseModel):
     monthly_generations = models.PositiveIntegerField("генераций в месяц")
     allowed_generators = models.JSONField("доступные генераторы", default=default_generators)
     price_som = models.PositiveIntegerField("цена, сом/мес", default=0)
+    price_year_som = models.PositiveIntegerField("цена, сом/год", default=0)
+    max_input_chars = models.PositiveIntegerField("макс. символов исходного текста", default=50_000)
+    exports_per_month = models.PositiveIntegerField("экспортов в месяц", default=100)
+    max_org_users = models.PositiveIntegerField("пользователей в организации", default=1)
     is_public = models.BooleanField("показывать на странице тарифов", default=True)
     order = models.PositiveSmallIntegerField(default=0)
 
