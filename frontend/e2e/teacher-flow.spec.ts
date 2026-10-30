@@ -62,7 +62,12 @@ test("teacher: register → 5E lesson plan → edit → versions → DOCX → la
 });
 
 test("teacher: generate test with 2 variants → publish → take variant A → result", async ({ page }) => {
-  await login(page, "teacher@demo.kg", "Demo12345!");
+  await page.goto("/register");
+  await page.getByLabel(/^Аты-жөнү|^ФИО/).fill("Тест Мугалим");
+  await page.locator("input[type=email]").fill(unique());
+  await page.locator("input[type=password]").fill("Str0ng-pass!");
+  await page.locator("button[type=submit]").click();
+  await page.waitForURL("**/app");
   await page.goto("/app/generators/test");
   await page.getByLabel(/^Предмет/).fill("Математика");
   await page.getByLabel(/^Класс\*?$/).fill("6");

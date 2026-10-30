@@ -97,6 +97,9 @@ DATABASES = {
 }
 if TESTING:
     DATABASES["default"] = {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}
+elif DATABASES["default"]["ENGINE"].endswith("sqlite3"):
+    # local dev without Postgres: wait for concurrent writers instead of failing with "database is locked"
+    DATABASES["default"].setdefault("OPTIONS", {}).update({"timeout": 20, "transaction_mode": "IMMEDIATE"})
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

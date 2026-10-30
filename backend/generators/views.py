@@ -1,4 +1,8 @@
+import logging
+from datetime import timedelta
+
 from django.conf import settings
+from django.utils import timezone
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import mixins, status, viewsets
@@ -15,6 +19,8 @@ from .models import GenerationJob
 from .serializers import JobCreateSerializer, JobSerializer, RegenerateSerializer
 from .tasks import run_generation
 
+log = logging.getLogger(__name__)
+
 DOC_TYPE_TO_GENERATOR = {"ktp": "ktp", "umk": "umk", "syllabus": "syllabus", "lesson_plan": "lesson_plan",
                          "presentation": "presentation", "test": "test"}
 
@@ -30,6 +36,10 @@ class GenerationThrottle(ScopedRateThrottle):
         return super().allow_request(request, view)
 
 
+class QueueUnavailable(Exception):
+    code = "queue_unavailable"
+
+
 class TooManyRunning(Exception):
     code = "too_many_running"
 
@@ -40,7 +50,9 @@ def _enqueue(user, *, generator_type, language, parameters, key=None, **extra):
         existing = GenerationJob.objects.filter(owner=user, idempotency_key=key).first()
         if existing:
             return existing, False
-    running = GenerationJob.objects.filter(owner=user, status__in=["queued", "processing"]).count()
+    # jobs older than the task hard time limit are stuck, not running: they must not hold a slot forever
+    fresh = timezone.now() - timedelta(minutes=5)
+    running = GenerationJob.objects.filter(owner=user, status__in=["queued", "processing"], created_at__gte=fresh).count()
     if running >= settings.MAX_CONCURRENT_GENERATIONS:
         raise TooManyRunning()
     try:
@@ -52,11 +64,19 @@ def _enqueue(user, *, generator_type, language, parameters, key=None, **extra):
             charge(user, job.id, generator_type)
     except IntegrityError:
         return GenerationJob.objects.get(owner=user, idempotency_key=key), False
-    run_generation.delay(str(job.id))
+    try:
+        run_generation.delay(str(job.id))
+    except Exception as e:  # broker unavailable: do not leave a charged job stuck in the queue
+        log.exception("could not enqueue generation %s", job.id)
+        GenerationJob.objects.filter(pk=job.pk).update(status="failed", error_code="queue_unavailable", error_message=str(e)[:500])
+        refund(user, job.id)
+        raise QueueUnavailable() from e
     return job, True
 
 
 def _limit_error(e):
+    if isinstance(e, QueueUnavailable):
+        return Response({"code": e.code, "detail": "Сервис генерации временно недоступен. Лимит не списан."}, status=503)
     if isinstance(e, TooManyRunning):
         return Response({"code": e.code, "detail": "Дождитесь завершения текущих генераций."}, status=429)
     code = 402 if isinstance(e, LimitExceeded) else 403
@@ -79,7 +99,7 @@ class GenerationJobViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, vie
         key = (request.headers.get("Idempotency-Key") or "")[:64] or None
         try:
             job, created = _enqueue(request.user, key=key, **s.validated_data)
-        except (LimitExceeded, GeneratorNotInPlan, TooManyRunning) as e:
+        except (LimitExceeded, GeneratorNotInPlan, TooManyRunning, QueueUnavailable) as e:
             return _limit_error(e)
         if created:
             log_action(request.user, "generation.create", target=job, meta={"type": job.generator_type}, ip=client_ip(request))
@@ -133,7 +153,7 @@ def regenerate(request, pk):
             request.user, generator_type=generator_type, language=language, parameters=_jsonable(ps.validated_data),
             target_document=doc, section=d.get("section") or "", mode=d["mode"], parent_job=parent,
         )
-    except (LimitExceeded, GeneratorNotInPlan, TooManyRunning) as e:
+    except (LimitExceeded, GeneratorNotInPlan, TooManyRunning, QueueUnavailable) as e:
         return _limit_error(e)
     job.refresh_from_db()
     return Response({"id": str(job.id), "status": job.status, "created_at": job.created_at}, status=status.HTTP_202_ACCEPTED)

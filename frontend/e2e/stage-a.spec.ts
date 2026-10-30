@@ -3,6 +3,16 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+async function registerFresh(page: Page) {
+  await page.goto("/register");
+  await page.getByLabel(/^Аты-жөнү|^ФИО/).fill("Студент Сынак");
+  await page.locator("input[type=email]").fill(`stud-${Date.now()}-${Math.floor(Math.random() * 1e4)}@example.com`);
+  await page.locator("input[type=password]").fill("Str0ng-pass!");
+  await page.locator("select").selectOption("ru");
+  await page.locator("button[type=submit]").click();
+  await page.waitForURL("**/app");
+}
+
 async function login(page: Page) {
   await page.goto("/login");
   await page.locator("input[type=email]").fill("teacher@demo.kg");
@@ -13,7 +23,7 @@ async function login(page: Page) {
 }
 
 test("student help: upload a .txt → brief summary document", async ({ page }) => {
-  await login(page);
+  await registerFresh(page);
   const file = path.join(os.tmpdir(), `src-${Date.now()}.txt`);
   fs.writeFileSync(file, "Фотосинтез — это процесс образования органических веществ на свету. Он идёт в хлоропластах. Хлорофилл поглощает свет. В результате выделяется кислород. Кислород нужен для дыхания.");
   await page.goto("/app/students");

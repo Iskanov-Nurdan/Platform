@@ -53,3 +53,28 @@ def test_insecure_secret_rejected_in_production():
     r = subprocess.run([sys.executable, "-c", "import django;django.setup()"], env=env, capture_output=True, text=True,
                        cwd=os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
     assert r.returncode != 0 and "SECRET_KEY" in r.stderr
+
+
+def test_stale_queued_jobs_do_not_block_new_generations(auth, user, settings):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    settings.MAX_CONCURRENT_GENERATIONS = 1
+    j = GenerationJob.objects.create(owner=user, generator_type="echo", language="ky", status="queued")
+    GenerationJob.objects.filter(pk=j.pk).update(created_at=timezone.now() - timedelta(minutes=15))
+    r = auth.post("/api/v1/generation-jobs/", {"generator_type": "echo", "language": "ky", "parameters": {"topic": "x"}}, format="json")
+    assert r.status_code == 202
+
+
+def test_enqueue_failure_marks_job_failed_and_refunds(auth, user):
+    from unittest import mock
+
+    from billing.services import remaining
+
+    with mock.patch("generators.views.run_generation.delay", side_effect=RuntimeError("broker down")):
+        r = auth.post("/api/v1/generation-jobs/", {"generator_type": "echo", "language": "ky", "parameters": {"topic": "x"}}, format="json")
+    assert r.status_code == 503
+    job = GenerationJob.objects.get(owner=user)
+    assert job.status == "failed" and job.error_code == "queue_unavailable"
+    assert remaining(user) == 20
