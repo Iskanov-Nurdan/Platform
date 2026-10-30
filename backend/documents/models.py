@@ -106,3 +106,15 @@ class Favorite(BaseModel):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["owner", "generator_type"], name="uniq_favorite")]
+
+
+class Feedback(BaseModel):
+    document = models.ForeignKey(Document, on_delete=models.CASCADE, related_name="feedback")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    rating = models.PositiveSmallIntegerField()
+    comment = models.TextField(blank=True)
+
+    class Meta:
+        verbose_name = "оценка материала"
+        verbose_name_plural = "оценки материалов"
+        constraints = [models.UniqueConstraint(fields=["document", "user"], name="uniq_feedback")]

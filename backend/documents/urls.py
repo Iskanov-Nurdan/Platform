@@ -11,6 +11,7 @@ router.register("folders", FolderViewSet, basename="folder")
 urlpatterns = [
     path("documents/<uuid:pk>/save-as-template/", extras.save_as_template),
     path("documents/<uuid:pk>/versions/compare/", extras.compare_versions),
+    path("documents/<uuid:pk>/feedback/", extras.feedback),
     path("templates/", extras.templates),
     path("templates/<uuid:pk>/", extras.delete_template),
     path("templates/<uuid:pk>/create-document/", extras.template_create_document),

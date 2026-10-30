@@ -100,3 +100,19 @@ def compare_versions(request, pk):
     va = get_object_or_404(doc.versions, number=a)
     vb = get_object_or_404(doc.versions, number=b)
     return Response(diff_versions(va.content, vb.content))
+
+
+@api_view(["POST"])
+def feedback(request, pk):
+    from .models import Feedback
+
+    doc = get_object_or_404(Document, pk=pk, owner=request.user, is_deleted=False)
+    try:
+        rating = int(request.data.get("rating"))
+    except (TypeError, ValueError):
+        rating = 0
+    if not 1 <= rating <= 5:
+        return Response({"rating": "1–5"}, status=400)
+    obj, created = Feedback.objects.update_or_create(document=doc, user=request.user,
+                                                     defaults={"rating": rating, "comment": (request.data.get("comment") or "")[:2000]})
+    return Response({"rating": obj.rating, "comment": obj.comment}, status=201 if created else 200)
