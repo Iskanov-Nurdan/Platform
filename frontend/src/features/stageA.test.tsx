@@ -153,3 +153,22 @@ test("cards print settings are sent with export", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Сохранить" }));
   await waitFor(() => expect(patched.meta_print).toEqual({ page: "A4", per_sheet: 6, margins_mm: 10, answers: true }));
 });
+
+test("switching lessons shows the new lesson body and resets progress state", async () => {
+  const lesson = (id: string, text: string) => ({ id, title_ky: "", title_ru: `Урок ${id}`, body: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] }, video_url: "", materials: [], assignments: [] });
+  server.use(
+    http.get("/api/v1/courses/c/lessons/l1/", () => HttpResponse.json(lesson("l1", "Текст первого урока"))),
+    http.get("/api/v1/courses/c/lessons/l2/", () => HttpResponse.json(lesson("l2", "Текст второго урока"))),
+    http.get("/api/v1/courses/c/", () => HttpResponse.json({ ...paidCourse, slug: "c", access: "free", enrolled: true, has_access: true,
+      modules: [{ id: "m1", title_ky: "", title_ru: "М", lessons: [{ id: "l1", title_ky: "", title_ru: "Урок l1", completed: false }, { id: "l2", title_ky: "", title_ru: "Урок l2", completed: false }] }] })),
+    http.post("/api/v1/lessons/l1/complete/", () => HttpResponse.json({ progress: 50 })),
+  );
+  renderWithProviders(<Routes><Route path="/app/courses/:slug/lessons/:id" element={<LessonPage />} /></Routes>, { route: "/app/courses/c/lessons/l1" });
+  await screen.findByText("Текст первого урока");
+  await userEvent.click(screen.getByRole("button", { name: "Урок пройден" }));
+  await screen.findByText("Прогресс: 50%");
+  await userEvent.click(screen.getByRole("button", { name: "Следующий урок" }));
+  expect(await screen.findByText("Текст второго урока")).toBeInTheDocument();
+  expect(screen.queryByText("Текст первого урока")).toBeNull();
+  expect(screen.queryByText("Прогресс: 50%")).toBeNull();
+});

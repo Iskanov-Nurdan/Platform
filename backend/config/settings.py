@@ -194,6 +194,8 @@ if not DEBUG and not TESTING:
     if len(SECRET_KEY) < 32 or "change-me" in SECRET_KEY or "insecure" in SECRET_KEY:
         raise ImproperlyConfigured("Set a long random SECRET_KEY for production (DEBUG=false).")
     HTTPS = env_bool("HTTPS", True)
+    if HTTPS and env_bool("PAYMENT_DEMO_ENABLED", True):
+        raise ImproperlyConfigured("PAYMENT_DEMO_ENABLED must be false on an HTTPS production site (demo payments can be forged).")
     SECURE_SSL_REDIRECT = HTTPS
     SESSION_COOKIE_SECURE = HTTPS
     CSRF_COOKIE_SECURE = HTTPS

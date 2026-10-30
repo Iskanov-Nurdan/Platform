@@ -4,6 +4,7 @@ import uuid
 from django.conf import settings
 from django.http import Http404
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.permissions import AllowAny
@@ -33,11 +34,23 @@ def checkout(request):
     if purpose in ("plan_month", "plan_year"):
         plan = Plan.objects.filter(code=request.data.get("plan_code"), is_public=True).first()
         amount = (plan.price_som if purpose == "plan_month" else plan.price_year_som) if plan else 0
+        from billing.services import _org_membership, get_subscription
+
+        m = _org_membership(request.user)
+        if m and m.org.plan:
+            return Response({"detail": "Вы пользуетесь тарифом организации."}, status=400)
+        sub = get_subscription(request.user)
+        if plan and sub.plan.code != "free" and sub.plan_id != plan.id and sub.ends_at and sub.ends_at > timezone.now():
+            return Response({"detail": f"У вас активен тариф до {timezone.localtime(sub.ends_at):%d.%m.%Y}."}, status=400)
     elif purpose == "course":
         from courses.models import Course
 
         course = Course.objects.filter(slug=request.data.get("course_slug"), access="paid", is_published=True).first()
         amount = course.price_som if course else 0
+        from courses.services import has_access
+
+        if course and has_access(request.user, course):
+            return Response({"detail": "Курс уже доступен."}, status=400)
     else:
         return Response({"purpose": "plan_month, plan_year или course."}, status=400)
     if not amount:
@@ -62,7 +75,8 @@ def payments(request):
 @authentication_classes([])
 @permission_classes([AllowAny])
 def webhook(request, provider):
-    if provider != "demo":
+    # the demo provider's secret is not a real merchant secret: never accept its events outside demo mode
+    if provider != "demo" or not getattr(settings, "PAYMENT_DEMO_ENABLED", False):
         raise Http404
     try:
         event = get_provider(provider).verify_webhook(request.body, request.headers)

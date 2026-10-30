@@ -96,7 +96,7 @@ export function OrganizationPage() {
       </section>
       {admin && usage.data && (
         <section className="mt-8">
-          <h2 className="section-title">{t("org.usage")}: {usage.data.used} / {usage.data.limit}</h2>
+          <h2 className="section-title">{t("org.usage")}: {usage.data.used} / {usage.data.limit ?? "—"}</h2>
           <p className="mt-1 text-sm text-graphite">{t("org.usageNote")}</p>
           <table className="mt-3 w-full border-collapse overflow-hidden rounded-panel bg-white text-sm">
             <thead><tr className="bg-paper-tint text-left"><th className="px-4 py-2 font-medium">{t("org.members")}</th><th className="px-4 py-2 font-medium">{t("org.generations")}</th><th className="px-4 py-2 font-medium" /></tr></thead>

@@ -143,7 +143,7 @@ export interface PaymentItem {
 }
 export interface OrgInfo { id: string; name: string; seats: number; members_count: number; plan_code: string | null; role: "owner" | "admin" | "member" }
 export interface OrgMember { user_id: string; email: string; full_name: string; role: OrgInfo["role"] }
-export interface OrgUsage { used: number; limit: number; members: { email: string; full_name: string; role: string; generations: number; by_type: Record<string, number> }[] }
+export interface OrgUsage { used: number; limit: number | null; members: { email: string; full_name: string; role: string; generations: number; by_type: Record<string, number> }[] }
 export interface Summary {
   users_total: number; users_new_7d: number; jobs_total: number; jobs_completed: number; jobs_failed: number; success_rate: number | null;
   avg_generation_seconds: number | null; by_generator: Record<string, number>; documents_total: number; active_users_7d: number; active_users_30d: number;

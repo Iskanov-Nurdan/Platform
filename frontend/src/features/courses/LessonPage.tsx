@@ -15,7 +15,13 @@ function embedUrl(url: string) {
   return m ? `https://www.youtube-nocookie.com/embed/${m[1]}` : null;
 }
 
+/** Keyed by lesson id so editor content and per-lesson state never leak between lessons. */
 export function LessonPage() {
+  const { id = "" } = useParams();
+  return <LessonView key={id} />;
+}
+
+function LessonView() {
   const { slug = "", id = "" } = useParams();
   const { t } = useTranslation();
   const pick = usePick();

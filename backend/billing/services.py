@@ -65,7 +65,14 @@ def remaining(user) -> int:
 
 def charge(user, job_id, generator_type: str) -> None:
     with transaction.atomic():
-        sub = Subscription.objects.select_for_update().select_related("plan").filter(user=user).first() or get_subscription(user)
+        m = _org_membership(user)
+        if m and m.org.plan:
+            # the limit is a pool shared by all members: serialize on the organization row
+            from organizations.models import Organization
+
+            Organization.objects.select_for_update().get(pk=m.org_id)
+        else:
+            Subscription.objects.select_for_update().filter(user=user).first() or get_subscription(user)
         if UsageLedger.objects.filter(job_id=job_id, kind="charge").exists():
             return
         plan = effective_plan(user)

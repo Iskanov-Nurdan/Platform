@@ -9,7 +9,7 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
 from audit.services import client_ip, log_action
-from billing.models import Plan, UsageLedger
+from billing.models import UsageLedger
 from billing.services import period_bounds
 
 from .models import Invite, Membership, Organization
@@ -32,9 +32,9 @@ def create_org(request):
         return Response({"name": "Укажите название."}, status=400)
     if Membership.objects.filter(user=request.user).exists():
         return Response({"detail": "Вы уже состоите в организации."}, status=400)
-    plan = Plan.objects.filter(code="school").first()
+    # the School plan is assigned by an administrator (contract) — creating an organization grants no paid limits
     with transaction.atomic():
-        org = Organization.objects.create(name=name[:200], plan=plan, seats=plan.max_org_users if plan else 30)
+        org = Organization.objects.create(name=name[:200], plan=None, seats=30)
         Membership.objects.create(org=org, user=request.user, role="owner")
     log_action(request.user, "org.create", target=org, ip=client_ip(request))
     return Response(_org_out(org, "owner"), status=status.HTTP_201_CREATED)
@@ -114,4 +114,4 @@ def usage(request, pk):
         by_type = {k: v - refunds.get(k, 0) for k, v in by_type.items() if v - refunds.get(k, 0) > 0}
         rows.append({"email": x.user.email, "full_name": x.user.profile.full_name, "role": x.role, "generations": sum(by_type.values()), "by_type": by_type})
     used = sum(r["generations"] for r in rows)
-    return Response({"used": used, "limit": m.org.plan.monthly_generations if m.org.plan else 0, "members": rows})
+    return Response({"used": used, "limit": m.org.plan.monthly_generations if m.org.plan else None, "members": rows})

@@ -30,10 +30,11 @@ def invite_and_join(auth, org, member):
     return client_for(member).post(f"/api/v1/invites/{code}/accept/")
 
 
-def test_creator_is_owner_and_org_gets_school_plan(org, user):
+def test_creator_is_owner_and_new_org_has_no_paid_plan(org, user):
     m = Membership.objects.get(user=user)
     assert m.role == "owner"
-    assert Organization.objects.get(id=org["id"]).plan.code == "school"
+    assert Organization.objects.get(id=org["id"]).plan is None
+    assert remaining(user) == 20  # creating an org grants nothing until the School plan is assigned
 
 
 def test_invite_and_accept_joins_org(auth, org, make_user):
@@ -57,6 +58,7 @@ def test_seats_limit(auth, org, make_user):
 
 
 def test_member_limit_comes_from_org_plan(auth, org, make_user):
+    Organization.objects.filter(id=org["id"]).update(plan=Plan.objects.get(code="school"))
     member = make_user(email="m@example.com")
     invite_and_join(auth, org, member)
     assert remaining(member) == Plan.objects.get(code="school").monthly_generations
@@ -74,6 +76,7 @@ def test_org_admin_cannot_read_member_document(auth, org, make_user):
 
 
 def test_usage_is_aggregates_only(auth, org, make_user):
+    Organization.objects.filter(id=org["id"]).update(plan=Plan.objects.get(code="school"))
     member = make_user(email="m@example.com")
     invite_and_join(auth, org, member)
     charge(member, uuid.uuid4(), "lesson_plan")
@@ -119,3 +122,24 @@ def test_corporate_course_for_members_only(auth, org, make_user):
 def test_my_org(auth, org):
     r = auth.get("/api/v1/organizations/my/")
     assert r.json()["id"] == org["id"] and r.json()["role"] == "owner" and r.json()["seats"] >= 1
+
+
+def test_org_pool_charge_locks_the_organization(auth, org, make_user):
+    """Members charging concurrently must serialize on the organization row, not on their own subscriptions."""
+    from unittest import mock
+
+    from django.db.models.query import QuerySet
+
+    Organization.objects.filter(id=org["id"]).update(plan=Plan.objects.get(code="school"))
+    member = make_user(email="m@example.com")
+    invite_and_join(auth, org, member)
+    locked = []
+    real = QuerySet.select_for_update
+
+    def spy(self, *a, **kw):
+        locked.append(self.model.__name__)
+        return real(self, *a, **kw)
+
+    with mock.patch.object(QuerySet, "select_for_update", spy):
+        charge(member, uuid.uuid4(), "lesson_plan")
+    assert "Organization" in locked

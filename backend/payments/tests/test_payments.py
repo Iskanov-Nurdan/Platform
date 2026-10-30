@@ -168,3 +168,47 @@ def test_export_limit_by_plan(auth, user):
     assert auth.get(f"/api/v1/documents/{d.id}/export/?format=pdf").status_code == 200
     r = auth.get(f"/api/v1/documents/{d.id}/export/?format=docx")
     assert r.status_code == 402 and r.json()["code"] == "export_limit"
+
+
+def test_demo_webhook_disabled_in_production_mode(auth, settings):
+    settings.PAYMENT_DEMO_ENABLED = False
+    pid = checkout(auth, purpose="plan_month", plan_code="pro")["payment_id"]
+    assert webhook({"event_id": "f1", "payment_id": pid, "status": "succeeded"}).status_code == 404
+    assert Payment.objects.get(id=pid).status == "pending"
+
+
+def test_demo_payments_refused_on_https_production():
+    import os
+    import subprocess
+    import sys
+
+    env = {**os.environ, "DEBUG": "false", "HTTPS": "true", "SECRET_KEY": "k" * 50, "PAYMENT_DEMO_ENABLED": "true",
+           "DJANGO_SETTINGS_MODULE": "config.settings"}
+    r = subprocess.run([sys.executable, "-c", "import django;django.setup()"], env=env, capture_output=True, text=True,
+                       cwd=os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+    assert r.returncode != 0 and "PAYMENT_DEMO_ENABLED" in r.stderr
+
+
+def test_course_already_accessible_cannot_be_bought_again(auth, user):
+    pid = checkout(auth, purpose="course", course_slug="neural-networks")["payment_id"]
+    webhook({"event_id": "g1", "payment_id": pid, "status": "succeeded"})
+    r = auth.post("/api/v1/payments/checkout/", {"purpose": "course", "course_slug": "neural-networks"}, format="json")
+    assert r.status_code == 400
+
+
+def test_other_plan_while_paid_plan_active_rejected(auth, user):
+    Plan.objects.create(code="lite", name_ky="Lite", name_ru="Lite", monthly_generations=100, price_som=190, price_year_som=1900, order=5)
+    pid = checkout(auth, purpose="plan_year", plan_code="pro")["payment_id"]
+    webhook({"event_id": "g2", "payment_id": pid, "status": "succeeded"})
+    r = auth.post("/api/v1/payments/checkout/", {"purpose": "plan_month", "plan_code": "lite"}, format="json")
+    assert r.status_code == 400
+    # renewing the same plan is fine
+    assert auth.post("/api/v1/payments/checkout/", {"purpose": "plan_month", "plan_code": "pro"}, format="json").status_code == 201
+
+
+def test_org_member_on_org_plan_cannot_buy_personal_plan(auth, user):
+    from organizations.models import Membership, Organization
+
+    org = Organization.objects.create(name="O", plan=Plan.objects.get(code="school"))
+    Membership.objects.create(org=org, user=user, role="member")
+    assert auth.post("/api/v1/payments/checkout/", {"purpose": "plan_month", "plan_code": "pro"}, format="json").status_code == 400

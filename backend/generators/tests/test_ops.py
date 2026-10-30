@@ -41,7 +41,7 @@ def test_concurrent_generation_limit_429(auth, user, settings):
 
 
 def test_security_settings_when_not_debug():
-    env = {**os.environ, "DEBUG": "false", "SECRET_KEY": "x" * 50, "DJANGO_SETTINGS_MODULE": "config.settings"}
+    env = {**os.environ, "DEBUG": "false", "SECRET_KEY": "x" * 50, "PAYMENT_DEMO_ENABLED": "false", "DJANGO_SETTINGS_MODULE": "config.settings"}
     code = ("import django;from django.conf import settings as s;django.setup();"
             "print(s.SECURE_SSL_REDIRECT, s.SESSION_COOKIE_SECURE, s.CSRF_COOKIE_SECURE, s.SECURE_HSTS_SECONDS > 0, s.SECURE_CONTENT_TYPE_NOSNIFF)")
     r = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, cwd=os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
