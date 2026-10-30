@@ -81,6 +81,7 @@ test("register shows server field errors", async () => {
   await userEvent.type(screen.getByLabelText(/ФИО/), "Айбек");
   await userEvent.type(screen.getByLabelText(/Электронная почта/), "a@b.kg");
   await userEvent.type(screen.getByLabelText(/^Пароль/), "12345678");
+  await userEvent.click(screen.getByRole("checkbox"));
   await userEvent.click(screen.getByRole("button", { name: "Зарегистрироваться" }));
   expect(await screen.findByText("Пароль слишком простой.")).toBeInTheDocument();
 });
@@ -94,6 +95,7 @@ test("register success logs in and opens the workspace", async () => {
   await userEvent.type(screen.getByLabelText(/ФИО/), "Айгүл");
   await userEvent.type(screen.getByLabelText(/Электронная почта/), "a@b.kg");
   await userEvent.type(screen.getByLabelText(/^Пароль/), "Str0ng-pass!");
+  await userEvent.click(screen.getByRole("checkbox"));
   await userEvent.click(screen.getByRole("button", { name: "Зарегистрироваться" }));
   expect(await screen.findByText("secret area")).toBeInTheDocument();
 });

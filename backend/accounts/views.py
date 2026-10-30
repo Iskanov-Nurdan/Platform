@@ -106,6 +106,22 @@ class MeView(APIView):
         s.save()
         return Response(UserSerializer(request.user).data)
 
+    def delete(self, request):
+        """Delete the account and personal data; payments stay as anonymized accounting records."""
+        from organizations.models import Membership
+
+        user = request.user
+        if not user.check_password(request.data.get("password") or ""):
+            return Response({"password": ["Неверный пароль."]}, status=400)
+        m = Membership.objects.filter(user=user, role="owner").first()
+        if m and m.org.memberships.count() > 1:
+            return Response({"detail": "Сначала передайте организацию или исключите сотрудников."}, status=400)
+        if m:
+            m.org.delete()
+        log_action(None, "account.delete")
+        user.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 class ChangePasswordView(APIView):
     def post(self, request):
@@ -122,3 +138,49 @@ class ChangePasswordView(APIView):
         user.save()
         log_action(user, "auth.password_changed", target=user, ip=client_ip(request))
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PrivacyPolicyView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        from .policy import as_dict
+
+        return Response(as_dict())
+
+
+class ExportMyDataView(APIView):
+    """Everything we store about the user, as a JSON download (ТЗ §22)."""
+
+    def get(self, request):
+        import json
+
+        from django.http import HttpResponse
+
+        from assessments.models import Attempt
+        from consultations.models import ConsultationRequest
+        from courses.models import Enrollment
+        from documents.models import Document
+        from generators.models import GenerationJob
+        from payments.models import Payment
+        from selftests.models import SelfTestResult
+        from uploads.models import Upload
+
+        u = request.user
+        data = {
+            "user": UserSerializer(u).data,
+            "documents": [{"title": d.title, "doc_type": d.doc_type, "language": d.language, "content": d.content, "created_at": d.created_at,
+                           "versions": list(d.versions.values("number", "note", "created_at"))} for d in Document.objects.filter(owner=u, is_deleted=False)],
+            "uploads": list(Upload.objects.filter(owner=u).values("filename", "size", "created_at")),
+            "generation_jobs": list(GenerationJob.objects.filter(owner=u).values("generator_type", "language", "status", "parameters", "created_at")),
+            "payments": list(Payment.objects.filter(user=u).values("purpose", "amount_som", "status", "created_at", "paid_at")),
+            "test_attempts": list(Attempt.objects.filter(user=u).values("test__title", "score", "max_score", "submitted_at")),
+            "self_tests": list(SelfTestResult.objects.filter(user=u).values("test_code", "scores", "created_at")),
+            "enrollments": list(Enrollment.objects.filter(user=u).values("course__slug", "created_at")),
+            "consultations": [{"subject": c.subject, "status": c.status, "messages": list(c.messages.values("body", "is_staff", "created_at"))}
+                              for c in ConsultationRequest.objects.filter(user=u)],
+        }
+        resp = HttpResponse(json.dumps(data, ensure_ascii=False, default=str, indent=1), content_type="application/json; charset=utf-8")
+        resp["Content-Disposition"] = "attachment; filename*=UTF-8''my-data.json"
+        log_action(u, "account.export", target=u, ip=client_ip(request))
+        return resp

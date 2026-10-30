@@ -8,7 +8,8 @@ STATUSES = [("pending", "Ожидает"), ("succeeded", "Оплачен"), ("fa
 
 
 class Payment(BaseModel):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="payments")
+    # accounting records outlive the account: anonymized on user deletion
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="payments")
     purpose = models.CharField("назначение", max_length=12, choices=PURPOSES)
     plan = models.ForeignKey("billing.Plan", null=True, blank=True, on_delete=models.PROTECT)
     course = models.ForeignKey("courses.Course", null=True, blank=True, on_delete=models.PROTECT)

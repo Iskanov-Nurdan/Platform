@@ -2,6 +2,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { errorMessage } from "@/api/client";
+import { api } from "@/api/client";
+import { downloadFile } from "@/api/endpoints";
+import { Modal } from "@/ui/Modal";
+import { useNavigate } from "react-router-dom";
 import { endpoints } from "@/api/endpoints";
 import type { Lang } from "@/api/types";
 import { useAuth } from "@/features/auth/AuthContext";
@@ -12,7 +16,22 @@ import { useToast } from "@/ui/Toast";
 
 export function ProfilePage() {
   const { t, i18n } = useTranslation();
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, logout } = useAuth();
+  const nav = useNavigate();
+  const [delOpen, setDelOpen] = useState(false);
+  const [delPassword, setDelPassword] = useState("");
+  const [delError, setDelError] = useState("");
+  const deleteAccount = async () => {
+    setDelError("");
+    try {
+      await api.delete("/users/me/", { data: { password: delPassword } });
+      toast.show({ kind: "success", text: t("account.deleted") });
+      logout();
+      nav("/", { replace: true });
+    } catch (err) {
+      setDelError(errorMessage(err, t("common.error")));
+    }
+  };
   const toast = useToast();
   const qc = useQueryClient();
   const sub = useQuery({ queryKey: ["subscription"], queryFn: endpoints.subscription });
@@ -93,6 +112,21 @@ export function ProfilePage() {
           <div><Button type="submit" variant="secondary" loading={busy === "pw"} disabled={!pw.old || !pw.next}>{t("profile.changePassword")}</Button></div>
         </form>
       </Card>
+
+      <Card className="mt-6 p-6">
+        <h2 className="section-title">{t("account.data")}</h2>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Button variant="secondary" onClick={() => downloadFile("/users/me/export/", "my-data.json")}>{t("account.export")}</Button>
+          <a href="/privacy" className="text-sm text-graphite underline underline-offset-4">{t("privacy.link")}</a>
+          <Button variant="danger" className="ml-auto" onClick={() => setDelOpen(true)}>{t("account.delete")}</Button>
+        </div>
+      </Card>
+      <Modal open={delOpen} onClose={() => setDelOpen(false)} title={t("account.delete")} footer={
+        <><Button variant="ghost" onClick={() => setDelOpen(false)}>{t("common.cancel")}</Button><Button variant="danger" onClick={deleteAccount} disabled={!delPassword}>{t("account.delete")}</Button></>
+      }>
+        <p className="text-sm text-ink">{t("account.deleteWarning")}</p>
+        <div className="mt-4"><Input label={t("account.confirmPassword")} type="password" value={delPassword} onChange={(e) => setDelPassword(e.target.value)} error={delError} /></div>
+      </Modal>
     </div>
   );
 }

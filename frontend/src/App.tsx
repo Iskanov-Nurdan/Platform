@@ -17,6 +17,7 @@ import { OrganizationPage } from "./features/organizations/OrganizationPage";
 import { CheckoutStatusPage } from "./features/payments/CheckoutStatusPage";
 import { DemoPayPage } from "./features/payments/DemoPayPage";
 import { PaymentsPage } from "./features/payments/PaymentsPage";
+import { PrivacyPage } from "./features/privacy/PrivacyPage";
 import { ResultPage } from "./features/assessments/ResultPage";
 import { TakeTestPage } from "./features/assessments/TakeTestPage";
 import { ProfilePage } from "./features/account/ProfilePage";
@@ -53,6 +54,7 @@ export function App() {
         <Route path="/pricing" element={<PricingRoute />} />
         <Route path="/self-tests/:code" element={<div className="mx-auto max-w-[1180px] px-4 py-10 sm:px-6"><SelfTestPage /></div>} />
         <Route path="/certificates/:number" element={<CertificateVerifyPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/pay/demo/:paymentId" element={<RequireAuth><DemoPayPage /></RequireAuth>} />
         <Route path="/invite/:code" element={<RequireAuth><AppShell><InvitePage /></AppShell></RequireAuth>} />
         <Route path="/app" element={<RequireAuth><AppShell /></RequireAuth>}>

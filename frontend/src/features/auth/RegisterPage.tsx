@@ -7,7 +7,7 @@ import { Button } from "@/ui/Button";
 import { Input, Select } from "@/ui/Field";
 import { useAuth } from "./AuthContext";
 
-type Errors = Partial<Record<"full_name" | "email" | "password" | "form", string>>;
+type Errors = Partial<Record<"full_name" | "email" | "password" | "form" | "policy", string>>;
 
 export function RegisterPage() {
   const { t, i18n } = useTranslation();
@@ -15,6 +15,7 @@ export function RegisterPage() {
   const nav = useNavigate();
   const [form, setForm] = useState({ full_name: "", email: "", password: "", language: (i18n.language as Lang) || "ky" });
   const [errors, setErrors] = useState<Errors>({});
+  const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -24,11 +25,12 @@ export function RegisterPage() {
     if (!form.full_name.trim()) errs.full_name = t("common.required");
     if (!form.email.trim()) errs.email = t("common.required");
     if (!form.password) errs.password = t("common.required");
+    if (!consent) errs.policy = t("privacy.required");
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setBusy(true);
     try {
-      await register({ ...form, email: form.email.trim(), full_name: form.full_name.trim() });
+      await register({ ...form, email: form.email.trim(), full_name: form.full_name.trim(), accept_policy: true });
       nav("/app", { replace: true });
     } catch (err) {
       const data = (err as { response?: { data?: Record<string, string[] | string> } }).response?.data;
@@ -56,6 +58,15 @@ export function RegisterPage() {
           <option value="ky">{t("lang.ky")}</option>
           <option value="ru">{t("lang.ru")}</option>
         </Select>
+        <label className="flex items-start gap-2.5 text-sm text-ink">
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#1C2B5A]" />
+          <span>
+            {t("privacy.consent", { link: "|" }).split("|")[0]}
+            <Link to="/privacy" target="_blank" className="font-medium underline underline-offset-4">{t("privacy.consentLink")}</Link>
+            {t("privacy.consent", { link: "|" }).split("|")[1]}
+          </span>
+        </label>
+        {errors.policy && <p className="text-sm text-margin">{errors.policy}</p>}
         {errors.form && <p role="alert" className="rounded-ctl bg-margin-soft px-3 py-2 text-sm text-margin">{errors.form}</p>}
         <Button type="submit" size="lg" loading={busy}>{t("auth.register")}</Button>
       </form>

@@ -3,10 +3,12 @@ from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from accounts.urls import auth_urls, user_urls
+from accounts.views import PrivacyPolicyView
 from common.views import health
 
 api_v1 = [
     path("health/", health),
+    path("privacy-policy/", PrivacyPolicyView.as_view()),
     path("auth/", include(auth_urls)),
     path("users/", include(user_urls)),
     path("", include("generators.urls")),

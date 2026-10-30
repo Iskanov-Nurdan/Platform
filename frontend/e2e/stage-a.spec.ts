@@ -9,6 +9,7 @@ async function registerFresh(page: Page) {
   await page.locator("input[type=email]").fill(`stud-${Date.now()}-${Math.floor(Math.random() * 1e4)}@example.com`);
   await page.locator("input[type=password]").fill("Str0ng-pass!");
   await page.locator("select").selectOption("ru");
+  await page.locator("input[type=checkbox]").check();
   await page.locator("button[type=submit]").click();
   await page.waitForURL("**/app");
 }

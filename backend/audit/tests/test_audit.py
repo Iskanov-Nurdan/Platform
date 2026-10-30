@@ -9,7 +9,7 @@ pytestmark = pytest.mark.django_db
 def test_register_and_login_are_audited(api):
     api.post(
         "/api/v1/auth/register/",
-        {"email": "z@example.com", "password": "Str0ng-pass!", "full_name": "Z", "language": "ru"},
+        {"email": "z@example.com", "password": "Str0ng-pass!", "full_name": "Z", "language": "ru", "accept_policy": True},
         format="json",
     )
     api.post("/api/v1/auth/login/", {"email": "z@example.com", "password": "Str0ng-pass!"}, format="json")

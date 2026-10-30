@@ -8,6 +8,7 @@ async function register(page: Page, email: string) {
   await page.locator("input[type=email]").fill(email);
   await page.locator("input[type=password]").fill("Str0ng-pass!");
   await page.locator("select").selectOption("ru");
+  await page.locator("input[type=checkbox]").check();
   await page.locator("button[type=submit]").click();
   await page.waitForURL("**/app");
 }

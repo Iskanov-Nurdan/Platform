@@ -115,7 +115,7 @@ export function LandingPage() {
 
       <footer className="border-t border-paper-deep">
         <div className="mx-auto flex max-w-[1180px] flex-col gap-2 px-4 py-6 text-sm text-graphite sm:flex-row sm:justify-between sm:px-6">
-          <span>© 2026 {t("app.name")}</span>
+          <span>© 2026 {t("app.name")} · <Link to="/privacy" className="underline underline-offset-4">{t("privacy.link")}</Link></span>
           <span>{t("landing.ai")}</span>
         </div>
       </footer>

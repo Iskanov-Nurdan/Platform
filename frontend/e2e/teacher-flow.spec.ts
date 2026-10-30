@@ -16,6 +16,7 @@ test("teacher: register → 5E lesson plan → edit → versions → DOCX → la
   await page.locator("input[type=email]").fill(unique());
   await page.locator("input[type=password]").fill("Str0ng-pass!");
   await page.locator("select").selectOption("ky");
+  await page.locator("input[type=checkbox]").check();
   await page.locator("button[type=submit]").click();
   await page.waitForURL("**/app");
   await expect(page.getByText("20 генерация калды").first()).toBeVisible();
@@ -66,6 +67,7 @@ test("teacher: generate test with 2 variants → publish → take variant A → 
   await page.getByLabel(/^Аты-жөнү|^ФИО/).fill("Тест Мугалим");
   await page.locator("input[type=email]").fill(unique());
   await page.locator("input[type=password]").fill("Str0ng-pass!");
+  await page.locator("input[type=checkbox]").check();
   await page.locator("button[type=submit]").click();
   await page.waitForURL("**/app");
   await page.goto("/app/generators/test");

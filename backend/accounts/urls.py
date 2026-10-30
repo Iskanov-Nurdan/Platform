@@ -14,4 +14,5 @@ auth_urls = [
 user_urls = [
     path("me/", views.MeView.as_view()),
     path("me/password/", views.ChangePasswordView.as_view()),
+    path("me/export/", views.ExportMyDataView.as_view()),
 ]

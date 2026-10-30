@@ -5,7 +5,7 @@ from django.core import mail
 
 pytestmark = pytest.mark.django_db
 
-REG = {"email": "aibek@example.com", "password": "Str0ng-pass!", "full_name": "Айбек Ыйманов", "language": "ky"}
+REG = {"email": "aibek@example.com", "password": "Str0ng-pass!", "full_name": "Айбек Ыйманов", "language": "ky", "accept_policy": True}
 
 
 def test_register_returns_tokens_and_teacher_role(api):

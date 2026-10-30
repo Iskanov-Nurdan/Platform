@@ -36,6 +36,12 @@ class RegisterSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
     full_name = serializers.CharField(max_length=200)
     language = serializers.ChoiceField(choices=LANGUAGE_CHOICES, default="ky")
+    accept_policy = serializers.BooleanField(write_only=True)
+
+    def validate_accept_policy(self, value):
+        if not value:
+            raise serializers.ValidationError("Нужно согласие с политикой конфиденциальности.")
+        return value
 
     def validate_email(self, value):
         value = value.lower()
@@ -51,13 +57,18 @@ class RegisterSerializer(serializers.Serializer):
         return attrs
 
     def create(self, data):
-        return User.objects.create_user(
+        from django.utils import timezone
+
+        user = User.objects.create_user(
             email=data["email"],
             password=data["password"],
             full_name=data["full_name"],
             language=data["language"],
             roles=("registered", "teacher"),
         )
+        user.profile.policy_accepted_at = timezone.now()
+        user.profile.save(update_fields=["policy_accepted_at"])
+        return user
 
 
 class PasswordResetSerializer(serializers.Serializer):

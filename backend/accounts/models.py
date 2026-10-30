@@ -86,6 +86,7 @@ class UserProfile(BaseModel):
     full_name = models.CharField("ФИО", max_length=200, blank=True)
     school = models.CharField("учебное заведение", max_length=200, blank=True)
     language = models.CharField("язык", max_length=2, choices=LANGUAGE_CHOICES, default="ky")
+    policy_accepted_at = models.DateTimeField("согласие с политикой", null=True, blank=True)
 
     class Meta:
         verbose_name = "профиль"
