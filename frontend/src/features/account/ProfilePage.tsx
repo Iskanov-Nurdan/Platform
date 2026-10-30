@@ -79,7 +79,9 @@ export function ProfilePage() {
             <p className="text-sm text-graphite">{t("profile.subscription")}</p>
             <p className="font-medium text-ink">{i18n.language === "ky" ? sub.data.plan.name_ky : sub.data.plan.name_ru}</p>
             <p className="text-sm text-graphite">{t("limits.of", { used: sub.data.used, total: sub.data.plan.monthly_generations })}</p>
+            {sub.data.ends_at && <p className="text-sm text-graphite">{t("pricing.until", { date: new Date(sub.data.ends_at).toLocaleDateString("ru-RU") })}</p>}
           </div>
+          <a href="/app/payments" className="text-sm font-medium text-ink underline underline-offset-4">{t("pay.history")}</a>
         </Card>
       )}
 

@@ -17,9 +17,10 @@ export interface Plan {
   monthly_generations: number;
   allowed_generators: string[];
   price_som: number;
+  price_year_som?: number;
 }
 
-export interface SubscriptionInfo { plan: Plan; used: number; remaining: number; period_end: string }
+export interface SubscriptionInfo { plan: Plan; used: number; remaining: number; period_end: string; ends_at?: string | null }
 
 export interface Paginated<T> { count: number; next: string | null; previous: string | null; results: T[] }
 
@@ -134,4 +135,21 @@ export interface CourseDetail extends CourseCard {
 export interface LessonDetail {
   id: string; title_ky: string; title_ru: string; body: PMDoc; video_url: string; materials: { title: string; url: string }[];
   assignments: { id: string; title_ky: string; title_ru: string; description_ky: string; description_ru: string; my_submission: { id: string; text: string; grade: number | null; feedback: string } | null }[];
+}
+
+export interface PaymentItem {
+  id: string; purpose: "plan_month" | "plan_year" | "course"; plan_code: string | null; course_slug: string | null; amount_som: number;
+  status: "pending" | "succeeded" | "failed" | "refunded"; created_at: string; paid_at: string | null; title_ru: string; title_ky: string;
+}
+export interface OrgInfo { id: string; name: string; seats: number; members_count: number; plan_code: string | null; role: "owner" | "admin" | "member" }
+export interface OrgMember { user_id: string; email: string; full_name: string; role: OrgInfo["role"] }
+export interface OrgUsage { used: number; limit: number; members: { email: string; full_name: string; role: string; generations: number; by_type: Record<string, number> }[] }
+export interface Summary {
+  users_total: number; users_new_7d: number; jobs_total: number; jobs_completed: number; jobs_failed: number; success_rate: number | null;
+  avg_generation_seconds: number | null; by_generator: Record<string, number>; documents_total: number; active_users_7d: number; active_users_30d: number;
+  retention_2w: number | null; payment_conversion: number | null; course_completion_rate: number | null; avg_rating: number | null; avg_time_to_document_seconds: number | null;
+}
+export interface LibraryItemData {
+  id: string; title: string; doc_type: DocType; language: Lang; subject: string; grade: string; status: "pending" | "approved" | "rejected";
+  author: string; copies: number; created_at: string; moderator_comment: string; content?: DocContent;
 }

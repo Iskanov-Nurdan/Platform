@@ -15,6 +15,7 @@ import { useToast } from "@/ui/Toast";
 import { confirmLeave } from "@/lib/unsavedGuard";
 import { ExportMenu } from "./ExportMenu";
 import { PrintSettings } from "./PrintSettings";
+import { RateAndShare } from "./RateAndShare";
 import { RegenerateMenu } from "./RegenerateMenu";
 import { TextEditor, type TextEditorHandle } from "./TextEditor";
 import { useAutosave, type SaveState } from "./useAutosave";
@@ -160,6 +161,7 @@ function Editor({ doc }: { doc: DocumentFull }) {
             <TestEditor key={epoch} doc={current} content={content as TestContent} onChange={setContent} beforePublish={autosave.saveNow} />
           )}
         </div>
+        <RateAndShare doc={current} />
       </div>
 
       <VersionsPanel doc={current} open={versionsOpen} onClose={() => setVersionsOpen(false)} onRestored={replace} />

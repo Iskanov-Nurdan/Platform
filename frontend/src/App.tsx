@@ -9,6 +9,14 @@ import { SelfTestPage } from "./features/selftests/SelfTestPage";
 import { SelfTestsPage } from "./features/selftests/SelfTestsPage";
 import { StudentsPage } from "./features/students/StudentsPage";
 import { TemplatesPage } from "./features/templates/TemplatesPage";
+import { AnalyticsPage } from "./features/analytics/AnalyticsPage";
+import { LibraryPage as SharedLibraryPage, MyPublicationsPage } from "./features/library/LibraryPage";
+import { ModerationPage } from "./features/library/ModerationPage";
+import { InvitePage } from "./features/organizations/InvitePage";
+import { OrganizationPage } from "./features/organizations/OrganizationPage";
+import { CheckoutStatusPage } from "./features/payments/CheckoutStatusPage";
+import { DemoPayPage } from "./features/payments/DemoPayPage";
+import { PaymentsPage } from "./features/payments/PaymentsPage";
 import { ResultPage } from "./features/assessments/ResultPage";
 import { TakeTestPage } from "./features/assessments/TakeTestPage";
 import { ProfilePage } from "./features/account/ProfilePage";
@@ -45,6 +53,8 @@ export function App() {
         <Route path="/pricing" element={<PricingRoute />} />
         <Route path="/self-tests/:code" element={<div className="mx-auto max-w-[1180px] px-4 py-10 sm:px-6"><SelfTestPage /></div>} />
         <Route path="/certificates/:number" element={<CertificateVerifyPage />} />
+        <Route path="/pay/demo/:paymentId" element={<RequireAuth><DemoPayPage /></RequireAuth>} />
+        <Route path="/invite/:code" element={<RequireAuth><AppShell><InvitePage /></AppShell></RequireAuth>} />
         <Route path="/app" element={<RequireAuth><AppShell /></RequireAuth>}>
           <Route index element={<WorkspacePage />} />
           <Route path="generators" element={<CatalogPage />} />
@@ -63,6 +73,13 @@ export function App() {
           <Route path="courses" element={<CoursesPage />} />
           <Route path="courses/:slug" element={<CoursePage />} />
           <Route path="courses/:slug/lessons/:id" element={<LessonPage />} />
+          <Route path="checkout/:paymentId" element={<CheckoutStatusPage />} />
+          <Route path="payments" element={<PaymentsPage />} />
+          <Route path="organization" element={<OrganizationPage />} />
+          <Route path="library" element={<SharedLibraryPage />} />
+          <Route path="library/mine" element={<MyPublicationsPage />} />
+          <Route path="library/moderation" element={<ModerationPage />} />
+          <Route path="admin/analytics" element={<AnalyticsPage />} />
         </Route>
       </Routes>
     </AuthProvider>

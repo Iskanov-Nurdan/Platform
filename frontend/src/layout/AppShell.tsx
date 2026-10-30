@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, ClipboardCheck, FileText, GraduationCap, Home, LayoutTemplate, LifeBuoy, LogOut, Menu, MessagesSquare, Shield, Sparkles, Tag, User as UserIcon, X } from "lucide-react";
+import { BarChart3, Building2, CreditCard, Library, ShieldCheck, BookOpen, ClipboardCheck, FileText, GraduationCap, Home, LayoutTemplate, LifeBuoy, LogOut, Menu, MessagesSquare, Shield, Sparkles, Tag, User as UserIcon, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router-dom";
@@ -54,8 +54,9 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const isAdmin = user?.roles.some((r) => r === "admin" || r === "owner");
+  const isModerator = user?.roles.some((r) => ["methodist", "admin", "owner"].includes(r));
   return (
-    <div className="flex h-full flex-col gap-6 px-4 py-5">
+    <div className="flex min-h-full flex-col gap-5 px-4 py-5">
       <Link to="/app" onClick={onNavigate} className="flex items-center gap-2.5 px-2">
         <img src="/favicon.svg" alt="" className="h-8 w-8" />
         <span className="font-display text-[15px] font-medium leading-tight text-ink">{t("app.name")}</span>
@@ -72,8 +73,14 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <NavItem to="/app/self-tests" icon={<ClipboardCheck className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.freeTests")}</NavItem>
         <NavItem to="/app/consultations" icon={<MessagesSquare className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.consultations")}</NavItem>
         <div className="my-2 border-t border-paper-deep" />
+        <NavItem to="/app/library" icon={<Library className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.library")}</NavItem>
+        <div className="my-2 border-t border-paper-deep" />
         <NavItem to="/pricing" icon={<Tag className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.pricing")}</NavItem>
+        <NavItem to="/app/payments" icon={<CreditCard className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.payments")}</NavItem>
+        <NavItem to="/app/organization" icon={<Building2 className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.organization")}</NavItem>
         <NavItem to="/app/profile" icon={<UserIcon className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.profile")}</NavItem>
+        {isModerator && <NavItem to="/app/library/moderation" icon={<ShieldCheck className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("lib.moderation")}</NavItem>}
+        {isAdmin && <NavItem to="/app/admin/analytics" icon={<BarChart3 className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.analytics")}</NavItem>}
         {isAdmin && (
           <a href="/admin/" className="flex items-center gap-3 rounded-ctl px-3 py-2 text-[15px] text-graphite hover:bg-white/60 hover:text-ink">
             <Shield className="h-[18px] w-[18px] text-ink-faint" />
@@ -107,7 +114,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   return (
     <div className="min-h-screen bg-paper">
       {/* desktop sidebar; the red rule on its edge is the exercise-book margin */}
-      <aside className="fixed inset-y-0 left-0 hidden w-[272px] border-r-2 border-margin/70 bg-paper-tint lg:block">
+      <aside className="fixed inset-y-0 left-0 hidden w-[272px] overflow-y-auto border-r-2 border-margin/70 bg-paper-tint lg:block">
         <Sidebar />
       </aside>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-paper-deep bg-paper/95 px-4 backdrop-blur lg:hidden">
@@ -122,7 +129,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-ink/30" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[86vw] max-w-[300px] border-r-2 border-margin/70 bg-paper-tint">
+          <aside className="absolute inset-y-0 left-0 w-[86vw] max-w-[300px] overflow-y-auto border-r-2 border-margin/70 bg-paper-tint">
             <button type="button" onClick={() => setOpen(false)} aria-label={t("common.close")} className="absolute right-3 top-4 rounded-ctl p-1.5 text-graphite hover:bg-white">
               <X className="h-5 w-5" />
             </button>

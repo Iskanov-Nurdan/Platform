@@ -1,5 +1,6 @@
 import { api } from "./client";
 import type {
+  LibraryItemData, OrgInfo, OrgMember, OrgUsage, PaymentItem, Summary,
   BusinessTemplate, ConsultationItem, CourseCard, CourseDetail, DiffOp, LessonDetail, Material, NotificationItem, Preset, PrintSettingsValue,
   SelfTestInfo, SelfTestQuestions, SelfTestResultData, TemplateItem, UploadInfo,
   AttemptListItem, AttemptResult, DocContent, DocumentFull, DocumentListItem, Folder, GeneratorInfo, Job, Lang,
@@ -95,6 +96,32 @@ export const endpoints = {
   completeLesson: (id: string) => api.post<{ progress: number }>(`/lessons/${id}/complete/`).then((r) => r.data),
   submitAssignment: (id: string, text: string) => api.post(`/assignments/${id}/submit/`, { text }).then((r) => r.data),
   verifyCertificate: (number: string) => api.get<{ valid: boolean; number: string; issued_at: string; holder: string; course_title_ky: string; course_title_ru: string; duration_hours: number }>(`/certificates/${number}/verify/`).then((r) => r.data),
+
+  checkout: (body: { purpose: string; plan_code?: string; course_slug?: string }) =>
+    api.post<{ payment_id: string; checkout_url: string }>("/payments/checkout/", body).then((r) => r.data),
+  payment: (id: string) => api.get<PaymentItem>(`/payments/${id}/`).then((r) => r.data),
+  payments: () => api.get<PaymentItem[]>("/payments/").then((r) => r.data),
+  simulatePayment: (id: string, result: "success" | "fail") => api.post<PaymentItem>(`/payments/demo/${id}/simulate/`, { result }).then((r) => r.data),
+
+  myOrg: () => api.get<OrgInfo | null>("/organizations/my/").then((r) => r.data),
+  createOrg: (name: string) => api.post<OrgInfo>("/organizations/", { name }).then((r) => r.data),
+  orgMembers: (id: string) => api.get<OrgMember[]>(`/organizations/${id}/members/`).then((r) => r.data),
+  orgInvite: (id: string, email: string) => api.post<{ code: string; email: string; link: string }>(`/organizations/${id}/invites/`, { email }).then((r) => r.data),
+  orgRemove: (id: string, userId: string) => api.delete(`/organizations/${id}/members/${userId}/`),
+  orgUsage: (id: string) => api.get<OrgUsage>(`/organizations/${id}/usage/`).then((r) => r.data),
+  acceptInvite: (code: string) => api.post<OrgInfo>(`/invites/${code}/accept/`).then((r) => r.data),
+
+  summary: () => api.get<Summary>("/analytics/summary/").then((r) => r.data),
+  timeseries: (metric: string, days = 30) => api.get<{ date: string; value: number }[]>("/analytics/timeseries/", { params: { metric, days } }).then((r) => r.data),
+  feedback: (docId: string, rating: number) => api.post(`/documents/${docId}/feedback/`, { rating }),
+
+  library: (params: Record<string, string | undefined> = {}) => api.get<LibraryItemData[]>("/library/", { params }).then((r) => r.data),
+  libraryItem: (id: string) => api.get<LibraryItemData>(`/library/${id}/`).then((r) => r.data),
+  libraryMine: () => api.get<LibraryItemData[]>("/library/mine/").then((r) => r.data),
+  libraryCopy: (id: string) => api.post<DocumentFull>(`/library/${id}/copy/`).then((r) => r.data),
+  libraryPublish: (docId: string, subject: string, grade: string) => api.post<LibraryItemData>(`/documents/${docId}/publish-to-library/`, { subject, grade }).then((r) => r.data),
+  moderationQueue: () => api.get<LibraryItemData[]>("/library/moderation/").then((r) => r.data),
+  moderate: (id: string, status: "approved" | "rejected", comment = "") => api.post<LibraryItemData>(`/library/${id}/moderate/`, { status, comment }).then((r) => r.data),
 };
 
 /** Download a file through the authenticated client and save it with the server-provided name. */

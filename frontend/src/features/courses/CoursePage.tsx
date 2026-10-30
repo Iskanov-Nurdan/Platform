@@ -39,9 +39,8 @@ export function CoursePage() {
   };
   const buy = async () => {
     try {
-      const { api } = await import("@/api/client");
-      const r = await api.post<{ payment_id: string; checkout_url: string }>("/payments/checkout/", { purpose: "course", course_slug: slug });
-      nav(r.data.checkout_url);
+      const r = await endpoints.checkout({ purpose: "course", course_slug: slug });
+      nav(r.checkout_url);
     } catch {
       toast.show({ kind: "error", text: t("pricing.payLater") });
     }
