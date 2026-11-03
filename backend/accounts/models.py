@@ -14,10 +14,12 @@ ROLE_CODES = [
     ("course_teacher", "Преподаватель курса"),
     ("methodist", "Методист"),
     ("admin", "Администратор"),
-    ("owner", "Владелец платформы"),
+    ("owner", "Главный администратор"),
+    ("buyer", "Покупатель"),
+    ("seller", "Продавец"),
 ]
 
-LANGUAGE_CHOICES = [("ky", "Кыргызча"), ("ru", "Русский")]
+LANGUAGE_CHOICES = [("ky", "Кыргызча"), ("ru", "Русский"), ("uz", "O‘zbekcha")]
 
 
 class Role(BaseModel):

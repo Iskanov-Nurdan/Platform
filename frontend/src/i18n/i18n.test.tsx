@@ -25,6 +25,20 @@ test("switching language changes menu labels", async () => {
   expect(localStorage.getItem("lang")).toBe("ru");
 });
 
+test("uzbek is available in the switcher", async () => {
+  renderWithProviders(<AppShell />);
+  await userEvent.click(screen.getByRole("button", { name: "UZ" }));
+  expect(await screen.findByRole("link", { name: /Generatorlar/ })).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe("uz");
+  expect(localStorage.getItem("lang")).toBe("uz");
+});
+
+test("uzbek has every key the russian interface has", async () => {
+  const ru = (await import("./ru.json")).default as Record<string, string>;
+  const uz = (await import("./uz.json")).default as Record<string, string>;
+  expect(Object.keys(ru).filter((k) => !(k in uz))).toEqual([]);
+});
+
 test("kyrgyz letters render", async () => {
   renderWithProviders(<AppShell />);
   expect(document.body.textContent).toMatch(/[ңөүҢӨҮ]/);

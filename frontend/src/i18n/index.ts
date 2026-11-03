@@ -2,20 +2,21 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import ky from "./ky.json";
 import ru from "./ru.json";
+import uz from "./uz.json";
 
-export type Lang = "ky" | "ru";
+export type Lang = "ky" | "ru" | "uz";
 
 function storedLang(): Lang {
   try {
     const v = localStorage.getItem("lang");
-    return v === "ru" ? "ru" : "ky";
+    return v === "ru" || v === "uz" ? v : "ky";
   } catch {
     return "ky";
   }
 }
 
 i18n.use(initReactI18next).init({
-  resources: { ky: { translation: ky }, ru: { translation: ru } },
+  resources: { ky: { translation: ky }, ru: { translation: ru }, uz: { translation: uz } },
   lng: storedLang(),
   fallbackLng: "ru",
   keySeparator: false,

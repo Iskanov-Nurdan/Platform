@@ -37,6 +37,7 @@ class RegisterSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=200)
     language = serializers.ChoiceField(choices=LANGUAGE_CHOICES, default="ky")
     accept_policy = serializers.BooleanField(write_only=True)
+    account_type = serializers.ChoiceField(choices=[("buyer", "Покупатель"), ("seller", "Продавец")], default="buyer")
 
     def validate_accept_policy(self, value):
         if not value:
@@ -64,7 +65,7 @@ class RegisterSerializer(serializers.Serializer):
             password=data["password"],
             full_name=data["full_name"],
             language=data["language"],
-            roles=("registered", "teacher"),
+            roles=("registered", "teacher", data.get("account_type", "buyer")),
         )
         user.profile.policy_accepted_at = timezone.now()
         user.profile.save(update_fields=["policy_accepted_at"])

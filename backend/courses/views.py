@@ -20,7 +20,9 @@ def _lang(request):
 
 
 def _visible_courses(request):
-    qs = Course.objects.filter(is_published=True)
+    from marketplace.services import inactive_sellers
+
+    qs = Course.objects.filter(is_published=True).exclude(teacher__in=inactive_sellers())
     if request.user.is_authenticated:
         return qs.filter(Q(access__in=["free", "paid"]) | Q(accesses__user=request.user) | Q(teacher=request.user)
                          | Q(organization__memberships__user=request.user)).distinct()

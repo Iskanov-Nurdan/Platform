@@ -23,8 +23,8 @@ def _out(p: Payment) -> dict:
     return {"id": str(p.id), "purpose": p.purpose, "plan_code": p.plan.code if p.plan else None,
             "course_slug": p.course.slug if p.course else None, "amount_som": p.amount_som, "status": p.status,
             "created_at": p.created_at, "paid_at": p.paid_at,
-            "title_ru": p.plan.name_ru if p.plan else (p.course.title_ru if p.course else ""),
-            "title_ky": p.plan.name_ky if p.plan else (p.course.title_ky if p.course else "")}
+            "title_ru": p.plan.name_ru if p.plan else (p.course.title_ru if p.course else ("Доступ продавца" if p.purpose == "seller_month" else "")),
+            "title_ky": p.plan.name_ky if p.plan else (p.course.title_ky if p.course else ("Сатуучунун мүмкүнчүлүгү" if p.purpose == "seller_month" else ""))}
 
 
 @api_view(["POST"])
@@ -51,8 +51,18 @@ def checkout(request):
 
         if course and has_access(request.user, course):
             return Response({"detail": "Курс уже доступен."}, status=400)
+        from marketplace.services import is_seller, seller_active
+
+        if course and is_seller(course.teacher) and not seller_active(course.teacher):
+            return Response({"detail": "Продажи этого курса временно приостановлены."}, status=400)
+    elif purpose == "seller_month":
+        from marketplace.models import MarketplaceSettings
+
+        if not request.user.has_role("seller"):
+            return Response({"detail": "Доступ продавца оплачивают только продавцы."}, status=400)
+        amount = MarketplaceSettings.get().seller_fee_som
     else:
-        return Response({"purpose": "plan_month, plan_year или course."}, status=400)
+        return Response({"purpose": "plan_month, plan_year, course или seller_month."}, status=400)
     if not amount:
         return Response({"detail": "Этот тариф или курс нельзя оплатить онлайн."}, status=400)
     provider = get_provider("demo")

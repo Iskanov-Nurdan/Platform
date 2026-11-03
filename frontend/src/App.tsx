@@ -36,6 +36,10 @@ import { LandingPage } from "./features/landing/LandingPage";
 import { PricingPage } from "./features/pricing/PricingPage";
 import { WorkspacePage } from "./features/workspace/WorkspacePage";
 import { AppShell } from "./layout/AppShell";
+import { OwnerFinancePage } from "./features/marketplace/OwnerFinancePage";
+import { OwnerUsersPage } from "./features/marketplace/OwnerUsersPage";
+import { SellerCoursePage } from "./features/marketplace/SellerCoursePage";
+import { SellerPage } from "./features/marketplace/SellerPage";
 
 function PricingRoute() {
   const { user } = useAuth();
@@ -82,6 +86,10 @@ export function App() {
           <Route path="library/mine" element={<MyPublicationsPage />} />
           <Route path="library/moderation" element={<ModerationPage />} />
           <Route path="admin/analytics" element={<AnalyticsPage />} />
+          <Route path="admin/users" element={<OwnerUsersPage />} />
+          <Route path="admin/finance" element={<OwnerFinancePage />} />
+          <Route path="seller" element={<SellerPage />} />
+          <Route path="seller/courses/:slug" element={<SellerCoursePage />} />
         </Route>
       </Routes>
     </AuthProvider>

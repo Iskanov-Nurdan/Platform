@@ -1,4 +1,7 @@
+/** Language of generated material: content exists in Kyrgyz and Russian. */
 export type Lang = "ky" | "ru";
+/** Interface language: Uzbek UI shows Russian for bilingual content. */
+export type UiLang = "ky" | "ru" | "uz";
 export type DocType = "ktp" | "umk" | "syllabus" | "lesson_plan" | "presentation" | "test" | "custom" | "exam" | "module_work" | "worksheet" | "cards" | "summary" | "referat" | "srs" | "business_doc" | "speech";
 export type JobStatus = "draft" | "queued" | "processing" | "completed" | "failed" | "cancelled";
 
@@ -6,7 +9,7 @@ export interface User {
   id: string;
   email: string;
   roles: string[];
-  profile: { full_name: string; school: string; language: Lang };
+  profile: { full_name: string; school: string; language: UiLang };
   created_at: string;
 }
 
@@ -138,7 +141,7 @@ export interface LessonDetail {
 }
 
 export interface PaymentItem {
-  id: string; purpose: "plan_month" | "plan_year" | "course"; plan_code: string | null; course_slug: string | null; amount_som: number;
+  id: string; purpose: "plan_month" | "plan_year" | "course" | "seller_month"; plan_code: string | null; course_slug: string | null; amount_som: number;
   status: "pending" | "succeeded" | "failed" | "refunded"; created_at: string; paid_at: string | null; title_ru: string; title_ky: string;
 }
 export interface OrgInfo { id: string; name: string; seats: number; members_count: number; plan_code: string | null; role: "owner" | "admin" | "member" }
@@ -153,3 +156,30 @@ export interface LibraryItemData {
   id: string; title: string; doc_type: DocType; language: Lang; subject: string; grade: string; status: "pending" | "approved" | "rejected";
   author: string; copies: number; created_at: string; moderator_comment: string; content?: DocContent;
 }
+
+export interface MarketSettings { commission_percent: number; seller_fee_som: number }
+export interface SellerMe extends MarketSettings {
+  active: boolean; ends_at: string | null; earned_som: number; paid_out_som: number; balance_som: number;
+  sales_count: number; turnover_som: number; commission_paid_som: number;
+}
+export interface SellerLesson { id: string; title_ru: string; title_ky: string; text: string; video_url: string }
+export interface SellerCourse {
+  slug: string; title_ru: string; title_ky: string; description_ru: string; description_ky: string; goals_ru: string; goals_ky: string;
+  duration_hours: number; price_som: number; is_published: boolean; sales_count: number; created_at: string; lessons: SellerLesson[];
+}
+export interface SaleItem {
+  id: string; course_title: string; course_slug: string | null; seller_email: string | null; buyer_email: string | null;
+  amount_som: number; commission_percent: number; commission_som: number; seller_amount_som: number; created_at: string;
+}
+export interface OwnerUser {
+  id: string; email: string; full_name: string; roles: string[]; is_active: boolean; created_at: string; seller_active_until: string | null;
+  purchases_count: number; spent_som: number; sales_count: number; earned_som: number;
+}
+export interface SellerFinanceRow { seller_id: string; email: string; sales_count: number; turnover_som: number; commission_som: number; earned_som: number; paid_out_som: number; balance_som: number }
+export interface Finance extends MarketSettings {
+  received_som: number; marketplace_turnover_som: number; commission_som: number; seller_fees_som: number; plans_som: number; own_courses_som: number;
+  income_som: number; expenses_som: number; profit_som: number; sellers_share_som: number; paid_out_som: number; owed_to_sellers_som: number;
+  users_total: number; sellers_total: number; sellers_active: number; buyers_total: number; sales_count: number; sellers: SellerFinanceRow[];
+}
+export interface PayoutItem { id: string; seller_email: string | null; amount_som: number; note: string; created_at: string }
+export interface ExpenseItem { id: string; title: string; amount_som: number; spent_on: string; created_at: string }

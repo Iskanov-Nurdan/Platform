@@ -21,7 +21,7 @@ export function PaymentsPage() {
           <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <span className="min-w-0 flex-1">
               <span className="block font-medium text-ink">{pick(p, "title")}</span>
-              <span className="text-2xs text-graphite">{formatDate(p.created_at)} · {p.purpose === "plan_year" ? t("pricing.year") : p.purpose === "plan_month" ? t("pricing.month") : t("nav.courses")}</span>
+              <span className="text-2xs text-graphite">{formatDate(p.created_at)} · {p.purpose === "plan_year" ? t("pricing.year") : p.purpose === "plan_month" ? t("pricing.month") : p.purpose === "seller_month" ? t("pay.sellerMonth") : t("nav.courses")}</span>
             </span>
             <span className="tabular-nums text-ink">{p.amount_som} сом</span>
             <Badge tone={tone[p.status]}>{t(`pay.st.${p.status}`)}</Badge>

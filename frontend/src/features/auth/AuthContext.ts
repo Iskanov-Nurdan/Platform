@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { User } from "@/api/types";
 
-export interface RegisterData { email: string; password: string; full_name: string; language: "ky" | "ru"; accept_policy: boolean }
+export interface RegisterData { email: string; password: string; full_name: string; language: "ky" | "ru" | "uz"; accept_policy: boolean; account_type?: "buyer" | "seller" }
 
 export interface AuthValue {
   user: User | null;

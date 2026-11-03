@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { BarChart3, Building2, CreditCard, Library, ShieldCheck, BookOpen, ClipboardCheck, FileText, GraduationCap, Home, LayoutTemplate, LifeBuoy, LogOut, Menu, MessagesSquare, Shield, Sparkles, Tag, User as UserIcon, X } from "lucide-react";
+import { BarChart3, Store, Users, Wallet, Building2, CreditCard, Library, ShieldCheck, BookOpen, ClipboardCheck, FileText, GraduationCap, Home, LayoutTemplate, LifeBuoy, LogOut, Menu, MessagesSquare, Shield, Sparkles, Tag, User as UserIcon, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router-dom";
@@ -54,6 +54,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const isAdmin = user?.roles.some((r) => r === "admin" || r === "owner");
+  const isOwner = !!user?.roles.includes("owner");
+  const isSeller = !!user?.roles.includes("seller");
   const isModerator = user?.roles.some((r) => ["methodist", "admin", "owner"].includes(r));
   return (
     <div className="flex min-h-full flex-col gap-5 px-4 py-5">
@@ -72,6 +74,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <NavItem to="/app/students" icon={<BookOpen className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.students")}</NavItem>
         <NavItem to="/app/self-tests" icon={<ClipboardCheck className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.freeTests")}</NavItem>
         <NavItem to="/app/consultations" icon={<MessagesSquare className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.consultations")}</NavItem>
+        {isSeller && <NavItem to="/app/seller" icon={<Store className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.seller")}</NavItem>}
         <div className="my-2 border-t border-paper-deep" />
         <NavItem to="/app/library" icon={<Library className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.library")}</NavItem>
         <div className="my-2 border-t border-paper-deep" />
@@ -80,6 +83,8 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <NavItem to="/app/organization" icon={<Building2 className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.organization")}</NavItem>
         <NavItem to="/app/profile" icon={<UserIcon className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.profile")}</NavItem>
         {isModerator && <NavItem to="/app/library/moderation" icon={<ShieldCheck className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("lib.moderation")}</NavItem>}
+        {isOwner && <NavItem to="/app/admin/finance" icon={<Wallet className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.ownerFinance")}</NavItem>}
+        {isOwner && <NavItem to="/app/admin/users" icon={<Users className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.ownerUsers")}</NavItem>}
         {isAdmin && <NavItem to="/app/admin/analytics" icon={<BarChart3 className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.analytics")}</NavItem>}
         {isAdmin && (
           <a href="/admin/" className="flex items-center gap-3 rounded-ctl px-3 py-2 text-[15px] text-graphite hover:bg-white/60 hover:text-ink">

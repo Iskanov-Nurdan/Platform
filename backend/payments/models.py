@@ -3,7 +3,7 @@ from django.db import models
 
 from common.models import BaseModel
 
-PURPOSES = [("plan_month", "Тариф на месяц"), ("plan_year", "Тариф на год"), ("course", "Курс")]
+PURPOSES = [("plan_month", "Тариф на месяц"), ("plan_year", "Тариф на год"), ("course", "Курс"), ("seller_month", "Доступ продавца на месяц")]
 STATUSES = [("pending", "Ожидает"), ("succeeded", "Оплачен"), ("failed", "Ошибка"), ("refunded", "Возврат")]
 
 

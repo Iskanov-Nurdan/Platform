@@ -87,7 +87,7 @@ export function GeneratorFormPage() {
   const fields = useMemo(() => (gen?.fields_schema ?? []).filter((f) => !HIDDEN.has(f.name)), [gen]);
 
   const [values, setValues] = useState<Record<string, Value> | null>(null);
-  const [language, setLanguage] = useState<Lang>((i18n.language as Lang) || "ky");
+  const [language, setLanguage] = useState<Lang>(i18n.language === "ky" ? "ky" : "ru");
   const [stageOrder, setStageOrder] = useState<string[] | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [jobId, setJobId] = useState<string | null>(null);

@@ -28,8 +28,15 @@ def _activate(payment: Payment) -> None:
     elif payment.purpose == "course":
         from courses.models import CourseAccess
 
+        from marketplace.services import record_sale
+
         CourseAccess.objects.get_or_create(course=payment.course, user=payment.user, defaults={"source": "payment"})
+        record_sale(payment)
         notify(payment.user, "payment_succeeded", payment.course.title_ru, "", f"/app/courses/{payment.course.slug}")
+    elif payment.purpose == "seller_month":
+        from marketplace.services import extend_seller
+
+        extend_seller(payment)
 
 
 def apply_event(provider: str, event: ProviderEvent) -> bool:

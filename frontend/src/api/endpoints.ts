@@ -5,6 +5,7 @@ import type {
   SelfTestInfo, SelfTestQuestions, SelfTestResultData, TemplateItem, UploadInfo,
   AttemptListItem, AttemptResult, DocContent, DocumentFull, DocumentListItem, Folder, GeneratorInfo, Job, Lang,
   Paginated, Plan, PublicTest, SubscriptionInfo, User, VersionItem,
+  ExpenseItem, Finance, MarketSettings, OwnerUser, PayoutItem, SaleItem, SellerCourse, SellerMe,
 } from "./types";
 
 export const endpoints = {
@@ -121,6 +122,29 @@ export const endpoints = {
   libraryCopy: (id: string) => api.post<DocumentFull>(`/library/${id}/copy/`).then((r) => r.data),
   libraryPublish: (docId: string, subject: string, grade: string) => api.post<LibraryItemData>(`/documents/${docId}/publish-to-library/`, { subject, grade }).then((r) => r.data),
   moderationQueue: () => api.get<LibraryItemData[]>("/library/moderation/").then((r) => r.data),
+  sellerMe: () => api.get<SellerMe>("/seller/me/").then((r) => r.data),
+  sellerCourses: () => api.get<SellerCourse[]>("/seller/courses/").then((r) => r.data),
+  sellerCourse: (slug: string) => api.get<SellerCourse>(`/seller/courses/${slug}/`).then((r) => r.data),
+  createSellerCourse: (data: Partial<SellerCourse>) => api.post<SellerCourse>("/seller/courses/", data).then((r) => r.data),
+  updateSellerCourse: (slug: string, data: Partial<SellerCourse>) => api.patch<SellerCourse>(`/seller/courses/${slug}/`, data).then((r) => r.data),
+  deleteSellerCourse: (slug: string) => api.delete(`/seller/courses/${slug}/`),
+  addSellerLesson: (slug: string, data: { title: string; text: string; video_url: string }) =>
+    api.post<SellerCourse>(`/seller/courses/${slug}/lessons/`, data).then((r) => r.data),
+  deleteSellerLesson: (id: string) => api.delete<SellerCourse>(`/seller/lessons/${id}/`).then((r) => r.data),
+  sellerSales: () => api.get<SaleItem[]>("/seller/sales/").then((r) => r.data),
+
+  ownerUsers: (params: Record<string, string | number | undefined>) => api.get<Paginated<OwnerUser>>("/owner/users/", { params }).then((r) => r.data),
+  ownerUpdateUser: (id: string, data: { roles?: string[]; is_active?: boolean }) => api.patch<OwnerUser>(`/owner/users/${id}/`, data).then((r) => r.data),
+  ownerSettings: () => api.get<MarketSettings>("/owner/settings/").then((r) => r.data),
+  ownerSaveSettings: (data: Partial<MarketSettings>) => api.patch<MarketSettings>("/owner/settings/", data).then((r) => r.data),
+  ownerFinance: (days: number) => api.get<Finance>("/owner/finance/", { params: { days } }).then((r) => r.data),
+  ownerSales: (days: number) => api.get<SaleItem[]>("/owner/sales/", { params: { days } }).then((r) => r.data),
+  ownerPayouts: () => api.get<PayoutItem[]>("/owner/payouts/").then((r) => r.data),
+  ownerPayout: (data: { seller_id: string; amount_som: number; note: string }) => api.post<PayoutItem[]>("/owner/payouts/", data).then((r) => r.data),
+  ownerExpenses: () => api.get<ExpenseItem[]>("/owner/expenses/").then((r) => r.data),
+  ownerAddExpense: (data: { title: string; amount_som: number; spent_on?: string }) => api.post<ExpenseItem>("/owner/expenses/", data).then((r) => r.data),
+  ownerDeleteExpense: (id: string) => api.delete(`/owner/expenses/${id}/`),
+
   moderate: (id: string, status: "approved" | "rejected", comment = "") => api.post<LibraryItemData>(`/library/${id}/moderate/`, { status, comment }).then((r) => r.data),
 };
 

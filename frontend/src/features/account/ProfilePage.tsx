@@ -7,7 +7,7 @@ import { downloadFile } from "@/api/endpoints";
 import { Modal } from "@/ui/Modal";
 import { useNavigate } from "react-router-dom";
 import { endpoints } from "@/api/endpoints";
-import type { Lang } from "@/api/types";
+import type { UiLang } from "@/api/types";
 import { useAuth } from "@/features/auth/AuthContext";
 import { Button } from "@/ui/Button";
 import { Card } from "@/ui/Card";
@@ -35,7 +35,7 @@ export function ProfilePage() {
   const toast = useToast();
   const qc = useQueryClient();
   const sub = useQuery({ queryKey: ["subscription"], queryFn: endpoints.subscription });
-  const [profile, setProfile] = useState({ full_name: "", school: "", language: "ky" as Lang });
+  const [profile, setProfile] = useState({ full_name: "", school: "", language: "ky" as UiLang });
   const [pw, setPw] = useState({ old: "", next: "" });
   const [pwError, setPwError] = useState("");
   const [busy, setBusy] = useState<"" | "profile" | "pw">("");
@@ -84,9 +84,10 @@ export function ProfilePage() {
         <form onSubmit={saveProfile} className="flex flex-col gap-4">
           <Input label={t("auth.fullName")} value={profile.full_name} onChange={(e) => setProfile({ ...profile, full_name: e.target.value })} />
           <Input label={t("profile.school")} value={profile.school} onChange={(e) => setProfile({ ...profile, school: e.target.value })} />
-          <Select label={t("auth.language")} value={profile.language} onChange={(e) => setProfile({ ...profile, language: e.target.value as Lang })}>
+          <Select label={t("auth.language")} value={profile.language} onChange={(e) => setProfile({ ...profile, language: e.target.value as UiLang })}>
             <option value="ky">{t("lang.ky")}</option>
             <option value="ru">{t("lang.ru")}</option>
+            <option value="uz">{t("lang.uz")}</option>
           </Select>
           <div><Button type="submit" loading={busy === "profile"}>{t("common.save")}</Button></div>
         </form>

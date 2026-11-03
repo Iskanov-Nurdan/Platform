@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "courses",
     "payments",
     "library",
+    "marketplace",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
