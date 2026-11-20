@@ -49,7 +49,7 @@ export function WorkspacePage() {
         </div>
       </section>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <section aria-labelledby="recent">
           <div className="flex items-baseline justify-between">
             <h2 id="recent" className="section-title">{t("workspace.recent")}</h2>

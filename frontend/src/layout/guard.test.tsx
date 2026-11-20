@@ -30,11 +30,11 @@ test("navigating away with unsaved edits asks for confirmation", async () => {
   setDirty(true);
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
   renderShell();
-  await userEvent.click(screen.getByRole("link", { name: /Генераторы/ }));
+  await userEvent.click(screen.getAllByRole("link", { name: /Генераторы/ })[0]);
   expect(confirm).toHaveBeenCalled();
   expect(screen.getByText("editing")).toBeInTheDocument();
   confirm.mockReturnValue(true);
-  await userEvent.click(screen.getByRole("link", { name: /Генераторы/ }));
+  await userEvent.click(screen.getAllByRole("link", { name: /Генераторы/ })[0]);
   expect(await screen.findByText("catalog page")).toBeInTheDocument();
   confirm.mockRestore();
 });
@@ -42,7 +42,7 @@ test("navigating away with unsaved edits asks for confirmation", async () => {
 test("no confirmation when everything is saved", async () => {
   const confirm = vi.spyOn(window, "confirm");
   renderShell();
-  await userEvent.click(screen.getByRole("link", { name: /Генераторы/ }));
+  await userEvent.click(screen.getAllByRole("link", { name: /Генераторы/ })[0]);
   expect(confirm).not.toHaveBeenCalled();
   expect(await screen.findByText("catalog page")).toBeInTheDocument();
   confirm.mockRestore();
