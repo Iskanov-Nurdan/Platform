@@ -11,6 +11,8 @@ x-backend-env: &backend-env
   DATABASE_URL: postgres://${POSTGRES_USER:-konstruktiv}:${POSTGRES_PASSWORD:-konstruktiv}@db:5432/${POSTGRES_DB:-konstruktiv}
   REDIS_URL: redis://redis:6379/0
   AI_PROVIDER: ${AI_PROVIDER:-mock}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
   MOCK_AI_DELAY_SECONDS: ${MOCK_AI_DELAY_SECONDS:-2}
   CELERY_TASK_ALWAYS_EAGER: "false"
   PAYMENT_DEMO_SECRET: ${PAYMENT_DEMO_SECRET:-change-me-long-random}

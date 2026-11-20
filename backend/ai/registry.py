@@ -22,4 +22,8 @@ def get_provider() -> Provider:
         from .mock import MockProvider
 
         return MockProvider()
+    if name == "gemini":
+        from .gemini import GeminiProvider
+
+        return GeminiProvider()
     raise ImproperlyConfigured(f"Unknown AI_PROVIDER: {name!r}")
