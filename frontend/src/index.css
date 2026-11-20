@@ -38,3 +38,70 @@
 .doc-sheet .ProseMirror p.is-editor-empty:first-child::before { content: attr(data-placeholder); @apply pointer-events-none float-left h-0 text-graphite-light; }
 .doc-sheet .ProseMirror td p, .doc-sheet .ProseMirror th p { margin: 0; }
 .doc-sheet .ProseMirror p.doc-answer { @apply rounded border-l-4 border-leaf bg-leaf-soft/50 px-3 py-1 italic text-leaf; }
+
+/* ==========================================================================
+   Mobile layer (< 768px). Desktop and tablets are untouched: every rule
+   below lives inside this media query. It is unlayered on purpose so it wins
+   over Tailwind utilities like `h-10` / `text-sm` without !important.
+   ========================================================================== */
+@media (max-width: 767.98px) {
+  /* 1. Never scroll sideways: long words/URLs wrap instead of pushing the page.
+        (Grids that only define columns from `sm:`/`lg:` up also get an explicit
+        `grid-cols-1` in the components, so long content can't widen the track.) */
+  html, body { overflow-x: clip; }
+  main { overflow-wrap: anywhere; }
+
+  /* 2. iOS Safari zooms into any field whose font is < 16px — so fields are exactly 16px,
+        and at least 44px tall to be thumb-friendly. */
+  /* (`:not(.\_)` only raises specificity above single Tailwind classes like `text-sm`) */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select:not(.\_),
+  textarea:not(.\_) {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  /* 3. Thumb-friendly targets: every button is at least 44×44. */
+  button,
+  [role="button"],
+  [role="tab"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  /* Stand-alone links (not links inside running text) get a 44px tall hit area. */
+  a:not(p a):not(li > span a):not(dd a):not(label a):not(td a) {
+    min-height: 44px;
+    min-width: 44px; /* icon-only links, e.g. the logo when the name is hidden */
+  }
+  /* links that are hidden or have their own display utility keep it */
+  a:not([class*="flex"]):not([class*="block"]):not([class*="grid"]):not([class*="hidden"]):not([hidden]):not(p a):not(dd a):not(label a):not(td a) {
+    display: inline-flex;
+    align-items: center;
+  }
+  /* Checkbox / radio rows: the whole label is the target. */
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]) {
+    min-height: 44px;
+  }
+
+  /* 4. Primary form actions span the container, so they are easy to hit one-handed. */
+  main form button[type="submit"] { width: 100%; }
+
+  /* 5. Wide tables scroll inside themselves instead of stretching the page
+        (tables that already sit in an overflow-x-auto wrapper are unaffected). */
+  main table:not(.ProseMirror table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* 6. Media never overflows and keeps its proportions. */
+  img, video, canvas, iframe { max-width: 100%; height: auto; }
+  video { object-fit: cover; }
+
+  /* 7. Fluid headings: shrink smoothly with the screen instead of breaking into 1–2 letter lines. */
+  .page-title { font-size: clamp(1.375rem, 1.05rem + 1.6vw, 1.625rem); }
+  .section-title { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.25rem); }
+  h1, h2, h3 { hyphens: auto; }
+}

@@ -99,7 +99,7 @@ function Editor({ doc }: { doc: DocumentFull }) {
   return (
     <div className="-mx-4 -my-6 sm:-mx-6 lg:-mx-10 lg:-my-10">
       <div className="flex flex-wrap items-center gap-3 border-b border-paper-deep bg-paper px-4 py-3 sm:px-6 lg:px-10">
-        <Link to="/app/documents" onClick={(e) => !confirmLeave(t("editor.leaveWarning")) && e.preventDefault()} aria-label={t("common.back")} className="rounded-ctl p-1.5 text-graphite hover:bg-paper-tint hover:text-ink"><ArrowLeft className="h-5 w-5" /></Link>
+        <Link to="/app/documents" onClick={(e) => !confirmLeave(t("editor.leaveWarning")) && e.preventDefault()} aria-label={t("common.back")} className="rounded-ctl p-1.5 text-graphite max-md:inline-flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center hover:bg-paper-tint hover:text-ink"><ArrowLeft className="h-5 w-5" /></Link>
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}

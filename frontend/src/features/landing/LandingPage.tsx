@@ -48,26 +48,26 @@ export function LandingPage() {
       <header className="mx-auto flex max-w-[1180px] items-center justify-between px-4 py-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5">
           <img src="/favicon.svg" alt="" className="h-8 w-8" />
-          <span className="font-display text-[15px] font-medium text-ink">{t("app.name")}</span>
+          <span className="hidden font-display text-[15px] font-medium text-ink sm:inline">{t("app.name")}</span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitch />
           <Link to="/pricing" className="hidden px-2 text-sm text-graphite hover:text-ink sm:inline">{t("nav.pricing")}</Link>
           {user ? (
-            <Link to="/app" className="inline-flex h-9 items-center rounded-ctl bg-brand px-4 text-sm font-medium text-paper">{t("nav.workspace")}</Link>
+            <Link to="/app" className="inline-flex h-11 items-center rounded-ctl bg-brand px-4 text-sm font-medium text-paper md:h-9">{t("nav.workspace")}</Link>
           ) : (
-            <Link to="/login" className="inline-flex h-9 items-center rounded-ctl border border-paper-deep bg-white px-4 text-sm font-medium text-ink">{t("auth.login")}</Link>
+            <Link to="/login" className="inline-flex h-11 items-center rounded-ctl border border-paper-deep bg-white px-4 text-sm font-medium text-ink md:h-9">{t("auth.login")}</Link>
           )}
         </div>
       </header>
 
       <section className="grid-paper border-y border-paper-deep">
-        <div className="mx-auto grid max-w-[1180px] items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="mx-auto grid grid-cols-1 max-w-[1180px] items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <div>
-            <h1 className="max-w-[16ch] font-display text-[34px] font-bold leading-[1.1] tracking-tight text-ink sm:text-[46px]">{t("landing.title")}</h1>
+            <h1 className="max-w-[16ch] font-display text-[clamp(1.875rem,1.1rem+3.6vw,2.875rem)] font-bold leading-[1.1] tracking-tight text-ink">{t("landing.title")}</h1>
             <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-graphite">{t("landing.lead")}</p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link to={startHref} className="inline-flex h-12 items-center rounded-ctl bg-brand px-6 font-medium text-paper hover:bg-brand-deep">{t("landing.start")}</Link>
+              <Link to={startHref} className="inline-flex h-12 w-full items-center justify-center rounded-ctl bg-brand px-6 font-medium text-paper hover:bg-brand-deep sm:w-auto">{t("landing.start")}</Link>
               <form onSubmit={search} role="search" className="relative w-full max-w-sm">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-graphite-light" aria-hidden />
                 <input value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("common.search")} placeholder={t("landing.searchPlaceholder")}
@@ -75,21 +75,21 @@ export function LandingPage() {
               </form>
             </div>
           </div>
-          <SampleSheet />
+          <div className="hidden sm:block"><SampleSheet /></div>
         </div>
       </section>
 
       <main className="mx-auto max-w-[1180px] px-4 sm:px-6">
         <section className="py-14">
           <h2 className="section-title text-xl">{t("landing.popular")}</h2>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {GENERATORS.filter((g) => !g.soon).map((g) => <GeneratorCard key={g.code} item={g} />)}
           </div>
         </section>
 
-        <section className="grid gap-8 border-t border-paper-deep py-14 md:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)]">
+        <section className="grid grid-cols-1 gap-8 border-t border-paper-deep py-14 md:grid-cols-[minmax(0,0.8fr)_minmax(0,2fr)]">
           <h2 className="section-title text-xl">{t("landing.why")}</h2>
-          <dl className="grid gap-8 sm:grid-cols-3">
+          <dl className="grid grid-cols-1 gap-8 sm:grid-cols-3">
             {[1, 2, 3].map((n) => (
               <div key={n}>
                 <dt className="font-semibold text-ink">{t(`landing.why${n}t`)}</dt>
@@ -109,7 +109,7 @@ export function LandingPage() {
             <h2 className="font-display text-2xl font-medium">{t("landing.ctaTitle")}</h2>
             <p className="mt-2 text-paper/80">{t("landing.ctaText")}</p>
           </div>
-          <Link to={startHref} className="inline-flex h-12 shrink-0 items-center rounded-ctl bg-white px-6 font-medium text-brand hover:bg-brand-soft">{t("landing.start")}</Link>
+          <Link to={startHref} className="inline-flex h-12 w-full shrink-0 items-center justify-center rounded-ctl bg-white px-6 sm:w-auto font-medium text-brand hover:bg-brand-soft">{t("landing.start")}</Link>
         </section>
       </main>
 

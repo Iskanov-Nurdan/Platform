@@ -14,7 +14,7 @@ function Btn({ label, onClick, active, disabled, children }: { label: string; on
       disabled={disabled}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={cx("inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-ink hover:bg-paper-tint disabled:opacity-30", active && "bg-brand/10")}
+      className={cx("inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-md px-1.5 max-md:h-11 max-md:min-w-11 text-ink hover:bg-paper-tint disabled:opacity-30", active && "bg-brand/10")}
     >
       {children}
     </button>
@@ -30,7 +30,7 @@ export function Toolbar({ editor, onMoveSection }: { editor: Editor | null; onMo
   const level = [1, 2, 3].find((l) => editor.isActive("heading", { level: l }));
   const inTable = editor.isActive("table");
   return (
-    <div role="toolbar" aria-label="Formatting" className="sticky top-14 z-20 flex flex-wrap items-center gap-0.5 border-b border-paper-deep bg-white/95 px-2 py-1.5 backdrop-blur lg:top-0">
+    <div role="toolbar" aria-label="Formatting" className="sticky top-14 z-20 flex flex-wrap items-center gap-0.5 overflow-x-auto border-b max-md:flex-nowrap max-md:[scrollbar-width:none] border-paper-deep bg-white/95 px-2 py-1.5 backdrop-blur lg:top-0">
       <Btn label={t("editor.undo")} onClick={() => chain().undo().run()} disabled={!editor.can().undo()}><Undo2 className="h-4 w-4" /></Btn>
       <Btn label={t("editor.redo")} onClick={() => chain().redo().run()} disabled={!editor.can().redo()}><Redo2 className="h-4 w-4" /></Btn>
       <Sep />
@@ -42,7 +42,7 @@ export function Toolbar({ editor, onMoveSection }: { editor: Editor | null; onMo
           if (v === "p") chain().setParagraph().run();
           else chain().setHeading({ level: Number(v.slice(1)) as 1 | 2 | 3 }).run();
         }}
-        className="h-8 rounded-md border border-paper-deep bg-white px-2 text-sm"
+        className="h-8 shrink-0 rounded-md border border-paper-deep bg-white px-2 text-sm"
       >
         <option value="p">{t("editor.paragraph")}</option>
         <option value="h1">{t("editor.h1")}</option>

@@ -83,7 +83,7 @@ export function SellerPage() {
 
       <section className="mt-8">
         <h2 className="text-lg font-medium text-ink">{t("mk.seller.myCourses")}</h2>
-        <form onSubmit={submit} className="mt-3 grid gap-3 rounded-panel border border-paper-deep bg-white p-4 sm:grid-cols-[minmax(0,1fr)_160px_auto] sm:items-start">
+        <form onSubmit={submit} className="mt-3 grid grid-cols-1 gap-3 rounded-panel border border-paper-deep bg-white p-4 sm:grid-cols-[minmax(0,1fr)_160px_auto] sm:items-start">
           <Input label={t("mk.course.title")} value={form.title_ru} onChange={(e) => setForm((f) => ({ ...f, title_ru: e.target.value }))} error={errors.title_ru} />
           <Input label={t("mk.course.price")} type="number" min={0} value={form.price_som} onChange={(e) => setForm((f) => ({ ...f, price_som: e.target.value }))}
             error={errors.price_som} hint={price > 0 ? t("mk.youGet", { amount: price - commission }) : t("mk.free")} />

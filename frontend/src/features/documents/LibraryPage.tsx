@@ -90,7 +90,7 @@ export function LibraryPage() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Folders" className="flex flex-row flex-wrap gap-1 lg:flex-col">
           <button type="button" onClick={() => setFolder("")} className={cx("flex items-center gap-2 rounded-ctl px-3 py-2 text-left text-sm", folder === "" ? "bg-white font-medium text-ink shadow-[inset_3px_0_0_#2563EB]" : "text-graphite hover:text-ink")}>
             <FolderIcon className="h-4 w-4" /> {t("docs.allFolders")}

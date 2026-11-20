@@ -6,7 +6,7 @@ import { LanguageSwitch } from "./LanguageSwitch";
 export function AuthLayout({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
+    <div className="grid grid-cols-1 min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
       <div className="grid-paper relative hidden border-r border-paper-deep lg:block">
         <div className="absolute inset-x-12 top-12 flex items-center gap-3">
           <img src="/favicon.svg" alt="" className="h-9 w-9" />
@@ -21,7 +21,7 @@ export function AuthLayout({ title, children, footer }: { title: string; childre
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 lg:invisible">
             <img src="/favicon.svg" alt="" className="h-7 w-7" />
-            <span className="font-display text-sm font-medium text-ink">{t("app.name")}</span>
+            <span className="font-display text-sm font-medium text-ink max-[400px]:hidden">{t("app.name")}</span>
           </Link>
           <LanguageSwitch />
         </div>

@@ -68,7 +68,7 @@ export function DynamicField({ field, value, onChange, error, extra }: Props) {
     return (
       <fieldset>
         <legend className="mb-2 text-sm font-medium text-ink">{label}{field.required && <span className="ml-0.5 text-margin">*</span>}</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {(field.choices ?? []).map((c) => {
             const checked = value === c;
             return (

@@ -19,7 +19,7 @@ export function SelfTestsPage() {
       <h1 className="page-title">{t("self.title")}</h1>
       <p className="mt-2 max-w-prose text-graphite">{t("self.lead")}</p>
       {list.isLoading && <Spinner />}
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {list.data?.map((x) => (
           <Link key={x.code} to={`/app/self-tests/${x.code}`} className="flex gap-4 rounded-panel border border-paper-deep bg-white p-5 hover:border-brand/40">
             <ClipboardCheck className="h-8 w-8 shrink-0 text-ink" aria-hidden />

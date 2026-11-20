@@ -155,7 +155,7 @@ export function PresentationEditor({ content, onChange, onRegenerateSlide, busy 
   const selectCls = "h-8 rounded-md border border-paper-deep bg-white px-2 text-sm";
 
   return (
-    <div className="grid gap-0 md:grid-cols-[200px_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-0 md:grid-cols-[200px_minmax(0,1fr)]">
       <div className="border-b border-paper-deep p-3 md:border-b-0 md:border-r">
         <ol aria-label={t("pres.slides")} className="flex gap-2 overflow-x-auto md:max-h-[70vh] md:flex-col md:overflow-y-auto">
           {content.slides.map((s, i) => (

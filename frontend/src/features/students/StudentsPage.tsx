@@ -14,12 +14,12 @@ export function StudentsPage() {
     <div>
       <h1 className="page-title">{t("students.title")}</h1>
       <p className="mt-2 max-w-prose text-graphite">{t("students.lead")}</p>
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {STUDENT_TOOLS.map((g) => <GeneratorCard key={g.code} item={g} />)}
       </div>
       <section className="mt-12">
         <h2 className="section-title">{t("students.templates")}</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           {tpls.data?.map((tpl) => (
             <article key={tpl.code} className="flex flex-col rounded-panel border border-paper-deep bg-white p-5">
               <h3 className="font-medium text-ink">{pick(tpl, "title")}</h3>

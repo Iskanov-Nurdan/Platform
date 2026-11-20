@@ -199,7 +199,7 @@ export function GeneratorFormPage() {
         <div className="mt-8"><JobStatus jobId={jobId} onRetry={retry} /></div>
       ) : (
         <form onSubmit={submit} className="mt-8 flex flex-col gap-6" noValidate>
-          <Card className="grid gap-5 p-5 sm:grid-cols-2 sm:p-6">
+          <Card className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6">
             {required.map(renderField)}
             <fieldset className="sm:col-span-2">
               <legend className="mb-2 text-sm font-medium text-ink">{t("form.language")}</legend>
@@ -216,7 +216,7 @@ export function GeneratorFormPage() {
           {optional.length > 0 && (
             <details className="group rounded-panel border border-paper-deep bg-white">
               <summary className="cursor-pointer select-none px-5 py-4 font-medium text-ink sm:px-6">{t("form.optional")}</summary>
-              <div className="grid gap-5 border-t border-paper-deep p-5 sm:grid-cols-2 sm:p-6">{optional.map(renderField)}</div>
+              <div className="grid grid-cols-1 gap-5 border-t border-paper-deep p-5 sm:grid-cols-2 sm:p-6">{optional.map(renderField)}</div>
             </details>
           )}
           <div className="flex flex-wrap items-center gap-3">

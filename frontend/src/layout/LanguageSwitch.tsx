@@ -21,7 +21,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
           onClick={() => change(lng)}
           aria-pressed={i18n.language === lng}
           className={cx(
-            "h-7 rounded-[8px] px-2.5 text-2xs font-semibold",
+            "h-7 rounded-[8px] px-2.5 text-2xs font-semibold max-md:h-11 max-md:px-3 max-md:text-sm",
             i18n.language === lng ? "bg-brand text-paper" : "text-graphite hover:text-ink",
           )}
         >

@@ -92,7 +92,7 @@ export function SellerCoursePage() {
       {errors.is_published && <p className="mt-2 text-sm text-margin">{errors.is_published}</p>}
 
       <form onSubmit={submit} className="mt-6 flex flex-col gap-4 rounded-panel border border-paper-deep bg-white p-5">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input label={t("mk.course.titleRu")} value={form.title_ru} onChange={set("title_ru")} error={errors.title_ru} />
           <Input label={t("mk.course.titleKy")} value={form.title_ky} onChange={set("title_ky")} />
           <Textarea label={t("mk.course.descRu")} rows={3} value={form.description_ru} onChange={set("description_ru")} />

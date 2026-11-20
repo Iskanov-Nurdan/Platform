@@ -14,7 +14,7 @@ export function PrivacyPage() {
   return (
     <div className="min-h-screen bg-paper">
       <header className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-        <Link to="/" className="flex items-center gap-2"><img src="/favicon.svg" alt="" className="h-7 w-7" /><span className="font-display text-sm font-medium text-ink">{t("app.name")}</span></Link>
+        <Link to="/" className="flex items-center gap-2"><img src="/favicon.svg" alt="" className="h-7 w-7" /><span className="font-display text-sm font-medium max-[400px]:hidden text-ink">{t("app.name")}</span></Link>
         <LanguageSwitch />
       </header>
       <main className="mx-auto max-w-3xl px-4 pb-16">

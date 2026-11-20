@@ -45,7 +45,7 @@ export function LibraryPage() {
       </div>
       {q.isLoading && <Spinner />}
       {q.data?.length === 0 && <div className="mt-6"><EmptyState title={t("lib.empty")} /></div>}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {q.data?.map((i) => {
           const Icon = iconFor(i.doc_type);
           return (

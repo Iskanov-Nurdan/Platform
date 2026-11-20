@@ -44,7 +44,7 @@ function SettingsCard() {
   return (
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="flex flex-col gap-3 rounded-panel border border-paper-deep bg-white p-5">
       <h2 className="font-medium text-ink">{t("mk.fin.settings")}</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Input label={t("mk.fin.commissionPct")} type="number" min={0} max={90} value={form.commission_percent}
           onChange={(e) => setForm((f) => ({ ...f, commission_percent: e.target.value }))} hint={t("mk.fin.commissionHint")} />
         <Input label={t("mk.fin.sellerFee")} type="number" min={0} value={form.seller_fee_som}
@@ -75,7 +75,7 @@ function PayoutForm({ sellers }: { sellers: SellerFinanceRow[] }) {
   });
   if (owed.length === 0) return <p className="text-sm text-graphite">{t("mk.fin.nothingOwed")}</p>;
   return (
-    <form onSubmit={(e: FormEvent) => { e.preventDefault(); m.mutate(); }} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)_auto] sm:items-end">
+    <form onSubmit={(e: FormEvent) => { e.preventDefault(); m.mutate(); }} className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_140px_minmax(0,1fr)_auto] sm:items-end">
       <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
         {t("mk.sellerCol")}
         <select value={sellerId} onChange={(e) => { setSellerId(e.target.value); const s = owed.find((x) => x.seller_id === e.target.value); setAmount(s ? String(s.balance_som) : ""); }}
@@ -107,7 +107,7 @@ function Expenses() {
   return (
     <section className="rounded-panel border border-paper-deep bg-white p-5">
       <h2 className="font-medium text-ink">{t("mk.fin.expenses")}</h2>
-      <form onSubmit={(e) => { e.preventDefault(); add.mutate(); }} className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+      <form onSubmit={(e) => { e.preventDefault(); add.mutate(); }} className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
         <div className="sm:col-span-3">
           <Input label={t("mk.fin.expenseTitle")} placeholder={t("mk.fin.expensePh")} value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
         </div>
@@ -231,7 +231,7 @@ export function OwnerFinancePage() {
         )}
       </section>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <SettingsCard />
         <Expenses />
       </div>

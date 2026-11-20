@@ -46,7 +46,7 @@ export function ConsultationsPage() {
     <div>
       <h1 className="page-title">{t("cons.title")}</h1>
       <p className="mt-2 max-w-prose text-graphite">{t("cons.lead")}</p>
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card className="p-5">
           <h2 className="section-title">{t("cons.new")}</h2>
           <form onSubmit={submit} className="mt-4 flex flex-col gap-4">
@@ -78,7 +78,7 @@ export function ConsultationsPage() {
       </div>
       <section className="mt-12">
         <h2 className="section-title">{t("cons.materials")}</h2>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           {materials.data?.map((m) => (
             <article key={m.slug} className="rounded-panel border border-paper-deep bg-white p-5">
               <h3 className="font-medium text-ink">{pick(m, "title")}</h3>

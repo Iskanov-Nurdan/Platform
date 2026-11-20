@@ -41,7 +41,7 @@ export function PlanCards({ currentCode }: { currentCode?: string }) {
           </button>
         ))}
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {data.map((p) => {
           const current = p.code === currentCode;
           const price = period === "month" ? p.price_som : (p.price_year_som ?? 0);

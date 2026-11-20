@@ -45,7 +45,7 @@ export function AnalyticsPage() {
         <Tile label={t("an.rating")} value={d.avg_rating === null ? "—" : String(d.avg_rating)} />
       </div>
       <p className="mt-8 text-sm text-graphite">{t("an.days")}</p>
-      <div className="mt-3 grid gap-4 lg:grid-cols-3">
+      <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
         {series.map(({ m, q }) => q.data && <BarChart key={m} title={t(`an.${m}`)} data={q.data} />)}
       </div>
       {gens.length > 0 && (

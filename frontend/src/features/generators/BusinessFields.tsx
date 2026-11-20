@@ -16,7 +16,7 @@ export function BusinessFields({ template, value, onChange, error }: {
         <p>{pick(tpl, "explanation")}</p>
         <p className="mt-2 italic">{pick(tpl, "example")}</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {tpl.fields.map((f) => {
           const props = { key: f.name, label: pick(f, "label"), required: f.required, value: value[f.name] ?? "", onChange: (e: { target: { value: string } }) => onChange({ ...value, [f.name]: e.target.value }) };
           return f.long ? <div key={f.name} className="sm:col-span-2"><Textarea {...props} /></div> : <Input {...props} />;
