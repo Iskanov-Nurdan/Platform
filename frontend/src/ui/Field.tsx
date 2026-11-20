@@ -2,7 +2,7 @@ import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type Selec
 import { cx } from "./cx";
 
 const control =
-  "w-full rounded-ctl border border-paper-deep bg-white px-3 text-[15px] text-ink placeholder:text-graphite-light focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15 disabled:bg-paper-tint aria-[invalid=true]:border-margin";
+  "w-full rounded-ctl border border-paper-deep bg-white px-3 text-[15px] text-ink placeholder:text-graphite-light focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15 disabled:bg-paper-tint aria-[invalid=true]:border-margin";
 
 interface WrapProps {
   label?: ReactNode;

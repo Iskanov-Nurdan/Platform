@@ -56,8 +56,8 @@ export function ResultPage() {
       <div className="mt-6 flex flex-wrap items-center gap-6 rounded-panel border border-paper-deep bg-white p-6">
         <div className="relative h-24 w-24" aria-hidden>
           <svg viewBox="0 0 36 36" className="h-24 w-24 -rotate-90">
-            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#EEF2FA" strokeWidth="3.2" />
-            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#1C2B5A" strokeWidth="3.2" strokeDasharray={`${pct} 100`} strokeLinecap="round" />
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#EEF2F7" strokeWidth="3.2" />
+            <circle cx="18" cy="18" r="15.9" fill="none" stroke="#2563EB" strokeWidth="3.2" strokeDasharray={`${pct} 100`} strokeLinecap="round" />
           </svg>
           <span className="absolute inset-0 flex items-center justify-center font-display text-lg font-medium text-ink">{pct}%</span>
         </div>
@@ -73,7 +73,7 @@ export function ResultPage() {
           {Object.entries(r.by_topic).map(([topic, v]) => (
             <li key={topic}>
               <div className="flex justify-between text-sm"><span className="text-ink">{topic}</span><span className="text-graphite tabular-nums">{v.score} / {v.max}</span></div>
-              <div className="mt-1 h-2 overflow-hidden rounded-full bg-paper-tint"><div className="h-full rounded-full bg-ink" style={{ width: `${v.max ? (v.score / v.max) * 100 : 0}%` }} /></div>
+              <div className="mt-1 h-2 overflow-hidden rounded-full bg-paper-tint"><div className="h-full rounded-full bg-brand" style={{ width: `${v.max ? (v.score / v.max) * 100 : 0}%` }} /></div>
             </li>
           ))}
         </ul>

@@ -22,7 +22,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
           aria-pressed={i18n.language === lng}
           className={cx(
             "h-7 rounded-[8px] px-2.5 text-2xs font-semibold",
-            i18n.language === lng ? "bg-ink text-paper" : "text-graphite hover:text-ink",
+            i18n.language === lng ? "bg-brand text-paper" : "text-graphite hover:text-ink",
           )}
         >
           {{ ky: "KG", ru: "RU", uz: "UZ" }[lng]}

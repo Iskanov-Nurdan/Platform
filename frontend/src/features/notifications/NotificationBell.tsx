@@ -42,7 +42,7 @@ export function NotificationBell() {
         {unread > 0 && <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-margin px-1 text-center text-[11px] font-semibold leading-[18px] text-paper">{unread}</span>}
       </button>
       {open && (
-        <div className="absolute bottom-11 left-0 z-50 w-[min(86vw,340px)] rounded-ctl border border-paper-deep bg-white shadow-[0_12px_32px_-12px_rgba(28,43,90,0.35)] lg:bottom-auto lg:top-11">
+        <div className="absolute bottom-11 left-0 z-50 w-[min(86vw,340px)] rounded-ctl border border-paper-deep bg-white shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)] lg:bottom-auto lg:top-11">
           <div className="flex items-center justify-between border-b border-paper-deep px-3 py-2">
             <span className="text-sm font-medium text-ink">{t("nav.notifications")}</span>
             {unread > 0 && <button type="button" onClick={readAll} className="text-2xs text-graphite hover:text-ink">{t("notif.readAll")}</button>}
@@ -51,7 +51,7 @@ export function NotificationBell() {
             {q.data?.results.length === 0 && <li className="px-3 py-4 text-sm text-graphite">{t("notif.empty")}</li>}
             {q.data?.results.map((n) => (
               <li key={n.id}>
-                <button type="button" onClick={() => go(n.id, n.link)} className={cx("flex w-full flex-col items-start px-3 py-2 text-left hover:bg-paper-tint", !n.is_read && "bg-ink/[0.04]")}>
+                <button type="button" onClick={() => go(n.id, n.link)} className={cx("flex w-full flex-col items-start px-3 py-2 text-left hover:bg-paper-tint", !n.is_read && "bg-brand/[0.04]")}>
                   <span className={cx("text-sm", n.is_read ? "text-graphite" : "font-medium text-ink")}>{n.title}</span>
                   {n.body && <span className="line-clamp-2 text-2xs text-graphite">{n.body}</span>}
                   <span className="text-2xs text-graphite-light">{formatDate(n.created_at)}</span>

@@ -25,7 +25,7 @@ export function StudentsPage() {
               <h3 className="font-medium text-ink">{pick(tpl, "title")}</h3>
               <p className="mt-2 text-sm leading-relaxed text-graphite">{pick(tpl, "explanation")}</p>
               <p className="mt-3 rounded-ctl bg-paper-tint p-3 text-sm italic text-ink"><span className="not-italic text-graphite">{t("students.example")}: </span>{pick(tpl, "example")}</p>
-              <Link to={`/app/generators/business_doc?template=${tpl.code}`} className="mt-4 inline-flex h-9 w-fit items-center rounded-ctl bg-ink px-4 text-sm font-medium text-paper hover:bg-ink-soft">{t("students.fill")}</Link>
+              <Link to={`/app/generators/business_doc?template=${tpl.code}`} className="mt-4 inline-flex h-9 w-fit items-center rounded-ctl bg-brand px-4 text-sm font-medium text-paper hover:bg-brand-deep">{t("students.fill")}</Link>
             </article>
           ))}
         </div>

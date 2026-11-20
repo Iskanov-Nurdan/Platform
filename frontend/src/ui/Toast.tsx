@@ -22,7 +22,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((it) => {
           const Icon = icon[it.kind];
           return (
-            <div key={it.id} role={it.kind === "error" ? "alert" : "status"} className={`pointer-events-auto flex items-start gap-2 rounded-ctl border border-paper-deep border-l-4 bg-white px-4 py-3 text-sm text-ink shadow-[0_8px_24px_-12px_rgba(28,43,90,0.3)] ${tone[it.kind]}`}>
+            <div key={it.id} role={it.kind === "error" ? "alert" : "status"} className={`pointer-events-auto flex items-start gap-2 rounded-ctl border border-paper-deep border-l-4 bg-white px-4 py-3 text-sm text-ink shadow-[0_8px_24px_-12px_rgba(15,23,42,0.3)] ${tone[it.kind]}`}>
               <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               <span>{it.text}</span>
             </div>

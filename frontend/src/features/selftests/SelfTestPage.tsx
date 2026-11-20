@@ -55,7 +55,7 @@ export function SelfTestPage() {
                 <Badge tone={tone[s.level]}>{t(`self.level.${s.level}`)}</Badge>
               </div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-paper-tint" aria-hidden>
-                <div className="h-full rounded-full bg-ink" style={{ width: `${(s.score / s.max) * 100}%` }} />
+                <div className="h-full rounded-full bg-brand" style={{ width: `${(s.score / s.max) * 100}%` }} />
               </div>
               <p className="mt-2 text-sm text-graphite">{s.score} / {s.max} · {pick(s, "description")}</p>
             </div>
@@ -90,7 +90,7 @@ export function SelfTestPage() {
               <span className="hidden w-28 text-right text-2xs text-graphite sm:block">{t("self.scale1")}</span>
               {[1, 2, 3, 4, 5].map((v) => (
                 <label key={v} className={cx("flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border text-sm font-medium",
-                  answers[qq.id] === v ? "border-ink bg-ink text-paper" : "border-paper-deep text-ink hover:border-ink/40")}>
+                  answers[qq.id] === v ? "border-brand bg-brand text-paper" : "border-paper-deep text-ink hover:border-brand/40")}>
                   <input type="radio" name={qq.id} value={v} aria-label={String(v)} className="sr-only" checked={answers[qq.id] === v} onChange={() => setAnswers((a) => ({ ...a, [qq.id]: v }))} />
                   {v}
                 </label>

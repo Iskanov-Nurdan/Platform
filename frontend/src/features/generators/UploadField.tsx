@@ -30,7 +30,7 @@ export function UploadField({ value, onChange }: { value: string | undefined; on
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium text-ink">{t("upload.label")}</label>
       <div className="flex flex-wrap items-center gap-3">
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-ctl border border-dashed border-ink/40 bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-paper-tint">
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-ctl border border-dashed border-brand/40 bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-paper-tint">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
           {t("upload.choose")}
           <input id={id} type="file" accept=".txt,.docx,.pdf" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />

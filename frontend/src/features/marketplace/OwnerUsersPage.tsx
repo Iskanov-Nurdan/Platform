@@ -35,7 +35,7 @@ function RoleToggles({ u }: { u: OwnerUser }) {
         const on = u.roles.includes(r);
         return (
           <button key={r} type="button" disabled={m.isPending} onClick={() => toggle(r)} aria-pressed={on}
-            className={`rounded-full border px-2.5 py-0.5 text-2xs font-medium transition-colors ${on ? "border-ink bg-ink text-paper" : "border-paper-deep text-graphite hover:border-ink/40"}`}>
+            className={`rounded-full border px-2.5 py-0.5 text-2xs font-medium transition-colors ${on ? "border-brand bg-brand text-paper" : "border-paper-deep text-graphite hover:border-brand/40"}`}>
             {t(`role.${r}`)}
           </button>
         );
@@ -71,7 +71,7 @@ export function OwnerUsersPage() {
         <label className="relative min-w-[220px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-graphite" />
           <input value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder={t("mk.users.search")} aria-label={t("mk.users.search")}
-            className="h-10 w-full rounded-ctl border border-paper-deep bg-white pl-9 pr-3 text-[15px] focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15" />
+            className="h-10 w-full rounded-ctl border border-paper-deep bg-white pl-9 pr-3 text-[15px] focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15" />
         </label>
         <div className="w-48">
           <Select aria-label={t("mk.users.role")} value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }}>

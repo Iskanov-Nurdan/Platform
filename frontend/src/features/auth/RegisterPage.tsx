@@ -56,7 +56,7 @@ export function RegisterPage() {
           <legend className="text-sm font-medium text-ink">{t("auth.accountType")}</legend>
           <div className="mt-1.5 grid grid-cols-2 gap-2">
             {(["buyer", "seller"] as const).map((k) => (
-              <label key={k} className={`cursor-pointer rounded-ctl border px-3 py-2.5 transition-colors ${accountType === k ? "border-ink bg-ink/5" : "border-paper-deep hover:border-ink/40"}`}>
+              <label key={k} className={`cursor-pointer rounded-ctl border px-3 py-2.5 transition-colors ${accountType === k ? "border-brand bg-brand/5" : "border-paper-deep hover:border-brand/40"}`}>
                 <input type="radio" name="account_type" value={k} checked={accountType === k} onChange={() => setAccountType(k)} className="sr-only" />
                 <span className="block text-sm font-medium text-ink">{t(k === "buyer" ? "auth.asBuyer" : "auth.asSeller")}</span>
                 <span className="block text-2xs text-graphite">{t(k === "buyer" ? "auth.asBuyerHint" : "auth.asSellerHint")}</span>
@@ -73,7 +73,7 @@ export function RegisterPage() {
           <option value="uz">{t("lang.uz")}</option>
         </Select>
         <label className="flex items-start gap-2.5 text-sm text-ink">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#1C2B5A]" />
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#2563EB]" />
           <span>
             {t("privacy.consent", { link: "|" }).split("|")[0]}
             <Link to="/privacy" target="_blank" className="font-medium underline underline-offset-4">{t("privacy.consentLink")}</Link>

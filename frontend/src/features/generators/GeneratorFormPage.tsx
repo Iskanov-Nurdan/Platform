@@ -172,7 +172,7 @@ export function GeneratorFormPage() {
     <div className="max-w-3xl">
       <Link to="/app/generators" className="inline-flex items-center gap-1.5 text-sm text-graphite hover:text-ink"><ArrowLeft className="h-4 w-4" />{t("nav.generators")}</Link>
       <div className="mt-4 flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-ctl bg-ink/[0.07] text-ink"><Icon className="h-6 w-6" /></span>
+        <span className="flex h-11 w-11 items-center justify-center rounded-ctl bg-brand/[0.07] text-ink"><Icon className="h-6 w-6" /></span>
         <div className="flex-1">
           <h1 className="page-title">{t(`gen.${code}`)}</h1>
           <p className="text-graphite">{t(`gen.${code}.d`)}</p>
@@ -205,8 +205,8 @@ export function GeneratorFormPage() {
               <legend className="mb-2 text-sm font-medium text-ink">{t("form.language")}</legend>
               <div className="flex gap-2">
                 {(["ky", "ru"] as const).map((l) => (
-                  <label key={l} className={cx("inline-flex cursor-pointer items-center gap-2 rounded-ctl border px-3 py-2 text-[15px]", language === l ? "border-ink ring-1 ring-ink" : "border-paper-deep")}>
-                    <input type="radio" name="language" checked={language === l} onChange={() => setLanguage(l)} className="accent-[#1C2B5A]" />
+                  <label key={l} className={cx("inline-flex cursor-pointer items-center gap-2 rounded-ctl border px-3 py-2 text-[15px]", language === l ? "border-brand ring-1 ring-brand" : "border-paper-deep")}>
+                    <input type="radio" name="language" checked={language === l} onChange={() => setLanguage(l)} className="accent-[#2563EB]" />
                     {t(`lang.${l}`)}
                   </label>
                 ))}

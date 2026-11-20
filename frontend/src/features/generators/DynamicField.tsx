@@ -37,7 +37,7 @@ function ListEditor({ value, onChange, label }: { value: string[]; onChange: (v:
             aria-label={`${label} ${i + 1}`}
             placeholder={t("form.topicPlaceholder")}
             onChange={(e) => onChange(value.map((x, j) => (j === i ? e.target.value : x)))}
-            className="h-9 min-w-0 flex-1 rounded-ctl border border-paper-deep bg-white px-3 text-[15px] focus:border-ink focus:outline-none"
+            className="h-9 min-w-0 flex-1 rounded-ctl border border-paper-deep bg-white px-3 text-[15px] focus:border-brand focus:outline-none"
           />
           <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={t("form.moveUp")} className="rounded p-1.5 text-graphite hover:bg-paper-tint disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
           <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} aria-label={t("form.moveDown")} className="rounded p-1.5 text-graphite hover:bg-paper-tint disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
@@ -72,8 +72,8 @@ export function DynamicField({ field, value, onChange, error, extra }: Props) {
           {(field.choices ?? []).map((c) => {
             const checked = value === c;
             return (
-              <label key={c} className={cx("flex cursor-pointer items-start gap-3 rounded-ctl border bg-white p-3", checked ? "border-ink ring-1 ring-ink" : "border-paper-deep hover:border-ink/40")}>
-                <input type="radio" name={field.name} value={c} checked={checked} onChange={() => onChange(c)} className="mt-1 accent-[#1C2B5A]" />
+              <label key={c} className={cx("flex cursor-pointer items-start gap-3 rounded-ctl border bg-white p-3", checked ? "border-brand ring-1 ring-brand" : "border-paper-deep hover:border-brand/40")}>
+                <input type="radio" name={field.name} value={c} checked={checked} onChange={() => onChange(c)} className="mt-1 accent-[#2563EB]" />
                 <span>
                   <span className="block font-medium text-ink">{choiceLabel(field.name, c, lang)}</span>
                   {field.name === "model" && <span className="block text-sm text-graphite">{pick(MODEL_HINTS[c], lang, "")}</span>}
@@ -97,7 +97,7 @@ export function DynamicField({ field, value, onChange, error, extra }: Props) {
           {(field.choices ?? []).map((c) => {
             const on = arr.includes(c);
             return (
-              <label key={c} className={cx("inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm", on ? "border-ink bg-ink text-paper" : "border-paper-deep bg-white text-ink hover:border-ink/40")}>
+              <label key={c} className={cx("inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm", on ? "border-brand bg-brand text-paper" : "border-paper-deep bg-white text-ink hover:border-brand/40")}>
                 <input type="checkbox" className="sr-only" checked={on} onChange={() => onChange(on ? arr.filter((x) => x !== c) : [...arr, c])} />
                 {choiceLabel(field.name, c, lang)}
               </label>
@@ -139,7 +139,7 @@ export function DynamicField({ field, value, onChange, error, extra }: Props) {
   if (field.type === "boolean") {
     return (
       <label className="inline-flex cursor-pointer items-center gap-2.5 text-[15px] text-ink">
-        <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[#1C2B5A]" />
+        <input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[#2563EB]" />
         {label}
       </label>
     );
@@ -173,8 +173,8 @@ export function DynamicField({ field, value, onChange, error, extra }: Props) {
 }
 
 function StylePreview({ style }: { style: string }) {
-  const cls = style === "creative" ? "bg-ink" : style === "medium" ? "bg-paper-tint" : "bg-white";
-  const bar = style === "creative" ? "bg-paper" : "bg-ink";
+  const cls = style === "creative" ? "bg-brand" : style === "medium" ? "bg-paper-tint" : "bg-white";
+  const bar = style === "creative" ? "bg-paper" : "bg-brand";
   return (
     <span aria-hidden className={cx("mt-2 flex h-12 w-20 flex-col justify-center gap-1 rounded border border-paper-deep px-2", cls)}>
       <span className={cx("h-1.5 w-10 rounded-full", bar)} />

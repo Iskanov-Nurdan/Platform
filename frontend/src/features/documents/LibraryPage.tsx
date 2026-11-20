@@ -77,14 +77,14 @@ export function LibraryPage() {
           <span className="sr-only">{t("common.search")}</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-graphite-light" aria-hidden />
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("common.search")}
-            className="h-10 w-full rounded-ctl border border-paper-deep bg-white pl-9 pr-3 focus:border-ink focus:outline-none" />
+            className="h-10 w-full rounded-ctl border border-paper-deep bg-white pl-9 pr-3 focus:border-brand focus:outline-none" />
         </label>
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label={t("docs.title")}>
         {TYPES.map((dt) => (
           <button key={dt || "all"} type="button" onClick={() => setType(dt)} aria-pressed={type === dt}
-            className={cx("h-8 rounded-full border px-3 text-sm", type === dt ? "border-ink bg-ink text-paper" : "border-paper-deep bg-white text-ink hover:border-ink/40")}>
+            className={cx("h-8 rounded-full border px-3 text-sm", type === dt ? "border-brand bg-brand text-paper" : "border-paper-deep bg-white text-ink hover:border-brand/40")}>
             {dt ? t(`docType.${dt}`) : t("common.all")}
           </button>
         ))}
@@ -92,11 +92,11 @@ export function LibraryPage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Folders" className="flex flex-row flex-wrap gap-1 lg:flex-col">
-          <button type="button" onClick={() => setFolder("")} className={cx("flex items-center gap-2 rounded-ctl px-3 py-2 text-left text-sm", folder === "" ? "bg-white font-medium text-ink shadow-[inset_3px_0_0_#1C2B5A]" : "text-graphite hover:text-ink")}>
+          <button type="button" onClick={() => setFolder("")} className={cx("flex items-center gap-2 rounded-ctl px-3 py-2 text-left text-sm", folder === "" ? "bg-white font-medium text-ink shadow-[inset_3px_0_0_#2563EB]" : "text-graphite hover:text-ink")}>
             <FolderIcon className="h-4 w-4" /> {t("docs.allFolders")}
           </button>
           {folders.data?.map((f) => (
-            <button key={f.id} type="button" onClick={() => setFolder(f.id)} className={cx("flex items-center gap-2 rounded-ctl px-3 py-2 text-left text-sm", folder === f.id ? "bg-white font-medium text-ink shadow-[inset_3px_0_0_#1C2B5A]" : "text-graphite hover:text-ink")}>
+            <button key={f.id} type="button" onClick={() => setFolder(f.id)} className={cx("flex items-center gap-2 rounded-ctl px-3 py-2 text-left text-sm", folder === f.id ? "bg-white font-medium text-ink shadow-[inset_3px_0_0_#2563EB]" : "text-graphite hover:text-ink")}>
               <FolderIcon className="h-4 w-4" /> {f.name}
             </button>
           ))}
@@ -107,7 +107,7 @@ export function LibraryPage() {
 
         <div>
           {docs.isLoading ? <Spinner /> : docs.data && docs.data.results.length === 0 ? (
-            <EmptyState title={t("docs.empty")} action={<Link to="/app/generators" className="inline-flex h-10 items-center rounded-ctl bg-ink px-4 font-medium text-paper">{t("nav.generators")}</Link>} />
+            <EmptyState title={t("docs.empty")} action={<Link to="/app/generators" className="inline-flex h-10 items-center rounded-ctl bg-brand px-4 font-medium text-paper">{t("nav.generators")}</Link>} />
           ) : (
             <ul className="divide-y divide-paper-deep rounded-panel border border-paper-deep bg-white">
               {docs.data?.results.map((d) => {

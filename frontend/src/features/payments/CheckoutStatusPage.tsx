@@ -35,7 +35,7 @@ export function CheckoutStatusPage() {
         <>
           <CheckCircle2 className="mx-auto h-12 w-12 text-leaf" />
           <p className="mt-4 font-display text-xl font-medium text-ink">{t("pay.succeeded")}</p>
-          <Link to={q.data?.course_slug ? `/app/courses/${q.data.course_slug}` : "/app"} className="mt-6 inline-flex h-10 items-center rounded-ctl bg-ink px-5 font-medium text-paper">
+          <Link to={q.data?.course_slug ? `/app/courses/${q.data.course_slug}` : "/app"} className="mt-6 inline-flex h-10 items-center rounded-ctl bg-brand px-5 font-medium text-paper">
             {q.data?.course_slug ? t("pay.toCourse") : t("pay.toWorkspace")}
           </Link>
         </>

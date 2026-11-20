@@ -9,7 +9,7 @@ export function GeneratorCard({ item }: { item: CatalogItem }) {
   const Icon = item.icon;
   const body = (
     <>
-      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-ctl ${item.soon ? "bg-paper-tint text-graphite-light" : "bg-ink/[0.07] text-ink"}`}>
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-ctl ${item.soon ? "bg-paper-tint text-graphite-light" : "bg-brand/[0.07] text-ink"}`}>
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
@@ -25,7 +25,7 @@ export function GeneratorCard({ item }: { item: CatalogItem }) {
     return <div aria-disabled="true" className="flex items-start gap-3 rounded-panel border border-dashed border-paper-deep p-4">{body}</div>;
   }
   return (
-    <Link to={`/app/generators/${item.code}`} className="group flex items-start gap-3 rounded-panel border border-paper-deep bg-white p-4 transition-colors hover:border-ink/40">
+    <Link to={`/app/generators/${item.code}`} className="group flex items-start gap-3 rounded-panel border border-paper-deep bg-white p-4 transition-colors hover:border-brand/40">
       {body}
     </Link>
   );
@@ -55,7 +55,7 @@ export function CatalogPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={t("generators.searchPlaceholder")}
-          className="h-11 w-full rounded-ctl border border-paper-deep bg-white pl-9 pr-3 text-[15px] focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15"
+          className="h-11 w-full rounded-ctl border border-paper-deep bg-white pl-9 pr-3 text-[15px] focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/15"
         />
       </label>
       {items.length === 0 && <p className="mt-8 text-graphite">{t("generators.notFound")}</p>}

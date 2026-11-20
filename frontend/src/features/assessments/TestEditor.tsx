@@ -78,7 +78,7 @@ export function TestEditor({ doc, content, onChange, beforePublish }: { doc: Doc
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <input value={content.title} onChange={(e) => onChange({ ...content, title: e.target.value })} aria-label={t("editor.titlePlaceholder")}
-            className="w-full rounded border border-transparent bg-transparent px-1 font-display text-2xl font-medium text-ink hover:border-paper-deep focus:border-ink focus:outline-none" />
+            className="w-full rounded border border-transparent bg-transparent px-1 font-display text-2xl font-medium text-ink hover:border-paper-deep focus:border-brand focus:outline-none" />
           <label className="mt-1 flex items-center gap-2 px-1 text-sm text-graphite">
             <input type="number" min={5} max={240} value={content.time_limit_min} onChange={(e) => onChange({ ...content, time_limit_min: Number(e.target.value) || 30 })}
               className="h-8 w-16 rounded-md border border-paper-deep px-2 text-ink" aria-label={t("test.startInfo", { count: 0, min: "" })} />
@@ -112,7 +112,7 @@ export function TestEditor({ doc, content, onChange, beforePublish }: { doc: Doc
       <div role="tablist" className="mt-6 flex gap-1 border-b border-paper-deep">
         {content.variants.map((v, i) => (
           <button key={v.label} role="tab" type="button" aria-selected={i === active} onClick={() => setActive(i)}
-            className={cx("-mb-px border-b-2 px-4 py-2 text-sm font-medium", i === active ? "border-ink text-ink" : "border-transparent text-graphite hover:text-ink")}>
+            className={cx("-mb-px border-b-2 px-4 py-2 text-sm font-medium", i === active ? "border-brand text-ink" : "border-transparent text-graphite hover:text-ink")}>
             {t("test.variant", { label: v.label })}
           </button>
         ))}
@@ -125,7 +125,7 @@ export function TestEditor({ doc, content, onChange, beforePublish }: { doc: Doc
             onDelete={() => setQuestions(variant.questions.filter((x) => x.id !== q.id))} />
         ))}
         <button type="button" onClick={() => setQuestions([...variant.questions, newQuestion(variant.questions[0]?.topic ?? "")])}
-          className="inline-flex items-center justify-center gap-1.5 rounded-panel border border-dashed border-paper-deep py-3 text-sm text-ink hover:border-ink/40">
+          className="inline-flex items-center justify-center gap-1.5 rounded-panel border border-dashed border-paper-deep py-3 text-sm text-ink hover:border-brand/40">
           <Plus className="h-4 w-4" /> {t("common.add")}
         </button>
       </div>

@@ -37,7 +37,7 @@ export function PrintSettings({ docId, docType, value, onSaved }: { docId: strin
         <input type="number" min={5} max={25} className={`${sel} w-20`} value={v.margins_mm} onChange={(e) => setV({ ...v, margins_mm: Math.min(25, Math.max(5, Number(e.target.value) || 5)) })} />
       </label>
       <label className="flex h-9 items-center gap-2 text-sm text-ink">
-        <input type="checkbox" checked={v.answers} onChange={(e) => setV({ ...v, answers: e.target.checked })} className="h-4 w-4 accent-[#1C2B5A]" />
+        <input type="checkbox" checked={v.answers} onChange={(e) => setV({ ...v, answers: e.target.checked })} className="h-4 w-4 accent-[#2563EB]" />
         {t("print.answers")}
       </label>
       <Button size="sm" onClick={save} loading={busy}>{t("common.save")}</Button>

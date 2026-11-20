@@ -106,7 +106,7 @@ function Editor({ doc }: { doc: DocumentFull }) {
           onBlur={saveTitle}
           onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
           aria-label={t("editor.titlePlaceholder")}
-          className="min-w-0 flex-1 basis-60 rounded-ctl border border-transparent bg-transparent px-2 py-1 font-display text-lg font-medium text-ink hover:border-paper-deep focus:border-ink focus:bg-white focus:outline-none"
+          className="min-w-0 flex-1 basis-60 rounded-ctl border border-transparent bg-transparent px-2 py-1 font-display text-lg font-medium text-ink hover:border-paper-deep focus:border-brand focus:bg-white focus:outline-none"
         />
         <SaveIndicator state={autosave.state} />
         <div className="flex flex-wrap items-center gap-2">
@@ -148,7 +148,7 @@ function Editor({ doc }: { doc: DocumentFull }) {
       )}
 
       <div className="grid-paper min-h-[calc(100vh-64px)] px-2 py-6 sm:px-6 lg:px-10">
-        <div className={`relative mx-auto rounded-[6px] ${content.type === "doc" ? "max-w-[860px]" : "max-w-[1120px]"} border border-paper-deep bg-white shadow-[0_18px_50px_-30px_rgba(28,43,90,0.45)]`}>
+        <div className={`relative mx-auto rounded-[6px] ${content.type === "doc" ? "max-w-[860px]" : "max-w-[1120px]"} border border-paper-deep bg-white shadow-[0_18px_50px_-30px_rgba(15,23,42,0.45)]`}>
           {content.type === "doc" && (
             <TextEditor ref={textRef} initial={content as PMDoc} onChange={setContent} readOnly={regen.busy} />
           )}

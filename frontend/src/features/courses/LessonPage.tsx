@@ -78,7 +78,7 @@ function LessonView() {
           ) : (
             <div className="mt-3 flex flex-col gap-2">
               <textarea aria-label={pick(a, "title")} rows={4} value={answers[a.id] ?? ""} onChange={(e) => setAnswers({ ...answers, [a.id]: e.target.value })}
-                className="rounded-ctl border border-paper-deep px-3 py-2 focus:border-ink focus:outline-none" />
+                className="rounded-ctl border border-paper-deep px-3 py-2 focus:border-brand focus:outline-none" />
               <div><Button size="sm" onClick={() => submit(a.id)} disabled={!(answers[a.id] ?? "").trim()}>{t("courses.submit")}</Button></div>
             </div>
           )}

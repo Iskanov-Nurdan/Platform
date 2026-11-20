@@ -14,7 +14,7 @@ function Btn({ label, onClick, active, disabled, children }: { label: string; on
       disabled={disabled}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={cx("inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-ink hover:bg-paper-tint disabled:opacity-30", active && "bg-ink/10")}
+      className={cx("inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-ink hover:bg-paper-tint disabled:opacity-30", active && "bg-brand/10")}
     >
       {children}
     </button>

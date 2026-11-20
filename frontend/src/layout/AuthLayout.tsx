@@ -7,7 +7,7 @@ export function AuthLayout({ title, children, footer }: { title: string; childre
   const { t } = useTranslation();
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)]">
-      <div className="grid-paper relative hidden border-r-2 border-margin/70 lg:block">
+      <div className="grid-paper relative hidden border-r border-paper-deep lg:block">
         <div className="absolute inset-x-12 top-12 flex items-center gap-3">
           <img src="/favicon.svg" alt="" className="h-9 w-9" />
           <span className="font-display text-lg font-medium text-ink">{t("app.name")}</span>

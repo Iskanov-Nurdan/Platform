@@ -79,7 +79,7 @@ function PayoutForm({ sellers }: { sellers: SellerFinanceRow[] }) {
       <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
         {t("mk.sellerCol")}
         <select value={sellerId} onChange={(e) => { setSellerId(e.target.value); const s = owed.find((x) => x.seller_id === e.target.value); setAmount(s ? String(s.balance_som) : ""); }}
-          className="h-10 rounded-ctl border border-paper-deep bg-white px-3 text-[15px] font-normal focus:border-ink focus:outline-none">
+          className="h-10 rounded-ctl border border-paper-deep bg-white px-3 text-[15px] font-normal focus:border-brand focus:outline-none">
           <option value="">—</option>
           {owed.map((s) => <option key={s.seller_id} value={s.seller_id}>{s.email} · {som(s.balance_som)}</option>)}
         </select>
@@ -150,7 +150,7 @@ export function OwnerFinancePage() {
         <div role="group" aria-label={t("mk.fin.period")} className="inline-flex rounded-ctl border border-paper-deep bg-white p-0.5">
           {PERIODS.map((p) => (
             <button key={p} type="button" aria-pressed={days === p} onClick={() => setDays(p)}
-              className={`rounded-[6px] px-3 py-1.5 text-sm ${days === p ? "bg-ink text-paper" : "text-graphite hover:text-ink"}`}>
+              className={`rounded-[6px] px-3 py-1.5 text-sm ${days === p ? "bg-brand text-paper" : "text-graphite hover:text-ink"}`}>
               {p ? t("mk.fin.days", { count: p }) : t("mk.fin.allTime")}
             </button>
           ))}

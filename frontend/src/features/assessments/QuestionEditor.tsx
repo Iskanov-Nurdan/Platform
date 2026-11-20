@@ -35,7 +35,7 @@ export function QuestionEditor({ index, question: q, onChange, onDelete }: { ind
   const { t } = useTranslation();
   const set = (patch: Partial<TestQuestion>) => onChange({ ...q, ...patch });
   const sel = "h-8 rounded-md border border-paper-deep bg-white px-2 text-sm";
-  const field = "h-9 min-w-0 flex-1 rounded-ctl border border-paper-deep bg-white px-3 text-[15px] focus:border-ink focus:outline-none";
+  const field = "h-9 min-w-0 flex-1 rounded-ctl border border-paper-deep bg-white px-3 text-[15px] focus:border-brand focus:outline-none";
 
   return (
     <article className="rounded-panel border border-paper-deep bg-white p-4 sm:p-5" aria-label={`${t("test.question")} ${index + 1}`}>
@@ -129,11 +129,11 @@ export function QuestionEditor({ index, question: q, onChange, onDelete }: { ind
         )}
         {q.kind === "fill_blank" && (
           <textarea aria-label={t("test.blanks")} value={((q.answer as string[]) ?? []).join(", ")} onChange={(e) => set({ answer: csv(e.target.value) })}
-            placeholder={t("test.blanks")} className="w-full rounded-ctl border border-paper-deep px-3 py-2 text-[15px] focus:border-ink focus:outline-none" rows={1} />
+            placeholder={t("test.blanks")} className="w-full rounded-ctl border border-paper-deep px-3 py-2 text-[15px] focus:border-brand focus:outline-none" rows={1} />
         )}
         {q.kind === "short" && (
           <textarea aria-label={t("test.acceptable")} value={((q.answer as string[]) ?? []).join(", ")} onChange={(e) => set({ answer: csv(e.target.value) })}
-            placeholder={t("test.acceptable")} className="w-full rounded-ctl border border-paper-deep px-3 py-2 text-[15px] focus:border-ink focus:outline-none" rows={1} />
+            placeholder={t("test.acceptable")} className="w-full rounded-ctl border border-paper-deep px-3 py-2 text-[15px] focus:border-brand focus:outline-none" rows={1} />
         )}
         {q.kind === "long" && (
           <Textarea label={t("test.rubric")} value={String(q.answer ?? "")} onChange={(e) => set({ answer: e.target.value })} />

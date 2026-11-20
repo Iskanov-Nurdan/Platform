@@ -64,7 +64,7 @@ export function ConsultationsPage() {
           <ul className="mt-3 flex flex-col gap-2">
             {list.data?.map((c) => (
               <li key={c.id}>
-                <Link to={`/app/consultations/${c.id}`} className="flex items-center gap-3 rounded-ctl border border-paper-deep bg-white px-4 py-3 hover:border-ink/30">
+                <Link to={`/app/consultations/${c.id}`} className="flex items-center gap-3 rounded-ctl border border-paper-deep bg-white px-4 py-3 hover:border-brand/30">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium text-ink">{c.subject}</span>
                     <span className="text-2xs text-graphite">{t(`cons.cat.${c.category}`)}{staff ? ` · ${c.user_email}` : ""}{c.updated_at ? ` · ${formatDate(c.updated_at)}` : ""}</span>

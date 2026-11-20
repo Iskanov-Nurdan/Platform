@@ -21,7 +21,7 @@ export function Modal({ open, onClose, title, children, footer }: { open: boolea
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/30 p-4 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-lg rounded-panel bg-white shadow-[0_12px_40px_-12px_rgba(28,43,90,0.35)] outline-none">
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-lg rounded-panel bg-white shadow-[0_12px_40px_-12px_rgba(15,23,42,0.35)] outline-none">
         <div className="flex items-start justify-between gap-4 border-b border-paper-deep px-5 py-4">
           <h2 className="font-display text-lg font-medium text-ink">{title}</h2>
           <button type="button" onClick={onClose} aria-label={t("common.close")} className="rounded-ctl p-1 text-graphite hover:bg-paper-tint">
@@ -43,7 +43,7 @@ export function ConfirmModal({ open, onClose, onConfirm, title, text, confirmLab
     <Modal open={open} onClose={onClose} title={title} footer={
       <>
         <button type="button" onClick={onClose} className="h-10 rounded-ctl px-4 text-ink hover:bg-paper-tint">{t("common.cancel")}</button>
-        <button type="button" onClick={onConfirm} disabled={loading} className={`h-10 rounded-ctl px-4 font-medium text-paper ${danger ? "bg-margin" : "bg-ink"}`}>{confirmLabel}</button>
+        <button type="button" onClick={onConfirm} disabled={loading} className={`h-10 rounded-ctl px-4 font-medium text-paper ${danger ? "bg-margin" : "bg-brand"}`}>{confirmLabel}</button>
       </>
     }>
       <p className="text-graphite">{text}</p>

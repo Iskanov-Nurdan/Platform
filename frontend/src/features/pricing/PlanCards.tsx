@@ -36,7 +36,7 @@ export function PlanCards({ currentCode }: { currentCode?: string }) {
       <div role="group" className="mb-5 inline-flex rounded-ctl border border-paper-deep bg-white p-0.5">
         {(["month", "year"] as const).map((p) => (
           <button key={p} type="button" aria-pressed={period === p} onClick={() => setPeriod(p)}
-            className={cx("h-8 rounded-[8px] px-4 text-sm font-medium", period === p ? "bg-ink text-paper" : "text-graphite hover:text-ink")}>
+            className={cx("h-8 rounded-[8px] px-4 text-sm font-medium", period === p ? "bg-brand text-paper" : "text-graphite hover:text-ink")}>
             {t(p === "month" ? "pricing.month" : "pricing.year")}
           </button>
         ))}
@@ -46,7 +46,7 @@ export function PlanCards({ currentCode }: { currentCode?: string }) {
           const current = p.code === currentCode;
           const price = period === "month" ? p.price_som : (p.price_year_som ?? 0);
           return (
-            <div key={p.code} className={cx("flex flex-col rounded-panel border bg-white p-6", p.code === "pro" ? "border-ink" : "border-paper-deep")}>
+            <div key={p.code} className={cx("flex flex-col rounded-panel border bg-white p-6", p.code === "pro" ? "border-brand" : "border-paper-deep")}>
               <h3 className="font-display text-lg font-medium text-ink">{i18n.language === "ky" ? p.name_ky : p.name_ru}</h3>
               <p className="mt-3 text-ink">
                 {p.code === "school" ? <span className="text-xl font-semibold">{t("pricing.byContract")}</span>
@@ -62,9 +62,9 @@ export function PlanCards({ currentCode }: { currentCode?: string }) {
                 {current ? (
                   <p className="rounded-ctl bg-paper-tint px-3 py-2 text-center text-sm font-medium text-ink">{t("pricing.current")}</p>
                 ) : p.code === "school" ? (
-                  <a href="/app/organization" className="flex h-10 w-full items-center justify-center rounded-ctl border border-paper-deep text-sm font-medium text-ink hover:border-ink/40">{t("org.create")}</a>
+                  <a href="/app/organization" className="flex h-10 w-full items-center justify-center rounded-ctl border border-paper-deep text-sm font-medium text-ink hover:border-brand/40">{t("org.create")}</a>
                 ) : price > 0 ? (
-                  <button type="button" onClick={() => buy(p.code)} disabled={busy === p.code} className="h-10 w-full rounded-ctl bg-ink font-medium text-paper hover:bg-ink-soft disabled:opacity-60">{t("pricing.buy")}</button>
+                  <button type="button" onClick={() => buy(p.code)} disabled={busy === p.code} className="h-10 w-full rounded-ctl bg-brand font-medium text-paper hover:bg-brand-deep disabled:opacity-60">{t("pricing.buy")}</button>
                 ) : null}
               </div>
             </div>

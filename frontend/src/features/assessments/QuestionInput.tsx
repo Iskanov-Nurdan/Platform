@@ -12,15 +12,15 @@ export function initialResponse(q: PublicQuestion): unknown {
 
 export function QuestionInput({ q, value, onChange }: { q: PublicQuestion; value: unknown; onChange: (v: unknown) => void }) {
   const { t } = useTranslation();
-  const field = "h-10 w-full rounded-ctl border border-paper-deep bg-white px-3 text-[15px] focus:border-ink focus:outline-none";
+  const field = "h-10 w-full rounded-ctl border border-paper-deep bg-white px-3 text-[15px] focus:border-brand focus:outline-none";
   const name = `q-${q.id}`;
   switch (q.kind) {
     case "single":
       return (
         <div className="flex flex-col gap-2">
           {(q.payload.options ?? []).map((o) => (
-            <label key={o.id} className="flex cursor-pointer items-center gap-3 rounded-ctl border border-paper-deep bg-white px-3 py-2 has-[:checked]:border-ink">
-              <input type="radio" name={name} checked={value === o.id} onChange={() => onChange(o.id)} className="accent-[#1C2B5A]" />
+            <label key={o.id} className="flex cursor-pointer items-center gap-3 rounded-ctl border border-paper-deep bg-white px-3 py-2 has-[:checked]:border-brand">
+              <input type="radio" name={name} checked={value === o.id} onChange={() => onChange(o.id)} className="accent-[#2563EB]" />
               {o.text}
             </label>
           ))}
@@ -31,8 +31,8 @@ export function QuestionInput({ q, value, onChange }: { q: PublicQuestion; value
       return (
         <div className="flex flex-col gap-2">
           {(q.payload.options ?? []).map((o) => (
-            <label key={o.id} className="flex cursor-pointer items-center gap-3 rounded-ctl border border-paper-deep bg-white px-3 py-2 has-[:checked]:border-ink">
-              <input type="checkbox" checked={arr.includes(o.id)} onChange={() => onChange(arr.includes(o.id) ? arr.filter((x) => x !== o.id) : [...arr, o.id])} className="accent-[#1C2B5A]" />
+            <label key={o.id} className="flex cursor-pointer items-center gap-3 rounded-ctl border border-paper-deep bg-white px-3 py-2 has-[:checked]:border-brand">
+              <input type="checkbox" checked={arr.includes(o.id)} onChange={() => onChange(arr.includes(o.id) ? arr.filter((x) => x !== o.id) : [...arr, o.id])} className="accent-[#2563EB]" />
               {o.text}
             </label>
           ))}
@@ -43,8 +43,8 @@ export function QuestionInput({ q, value, onChange }: { q: PublicQuestion; value
       return (
         <div className="flex gap-2">
           {[true, false].map((b) => (
-            <label key={String(b)} className="flex cursor-pointer items-center gap-2 rounded-ctl border border-paper-deep bg-white px-4 py-2 has-[:checked]:border-ink">
-              <input type="radio" name={name} checked={value === b} onChange={() => onChange(b)} className="accent-[#1C2B5A]" />
+            <label key={String(b)} className="flex cursor-pointer items-center gap-2 rounded-ctl border border-paper-deep bg-white px-4 py-2 has-[:checked]:border-brand">
+              <input type="radio" name={name} checked={value === b} onChange={() => onChange(b)} className="accent-[#2563EB]" />
               {b ? t("test.true") : t("test.false")}
             </label>
           ))}
@@ -98,6 +98,6 @@ export function QuestionInput({ q, value, onChange }: { q: PublicQuestion; value
     case "short":
       return <input aria-label={t("test.yourAnswer")} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} className={field} />;
     case "long":
-      return <textarea aria-label={t("test.yourAnswer")} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} rows={5} className="w-full rounded-ctl border border-paper-deep bg-white px-3 py-2 text-[15px] focus:border-ink focus:outline-none" />;
+      return <textarea aria-label={t("test.yourAnswer")} value={(value as string) ?? ""} onChange={(e) => onChange(e.target.value)} rows={5} className="w-full rounded-ctl border border-paper-deep bg-white px-3 py-2 text-[15px] focus:border-brand focus:outline-none" />;
   }
 }

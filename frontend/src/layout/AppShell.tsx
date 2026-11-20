@@ -23,11 +23,11 @@ function NavItem({ to, icon, children, onClick }: { to: string; icon: ReactNode;
       className={({ isActive }) =>
         cx(
           "flex items-center gap-3 rounded-ctl px-3 py-2 text-[15px] transition-colors",
-          isActive ? "bg-white font-medium text-ink shadow-[inset_3px_0_0_#1C2B5A]" : "text-graphite hover:bg-white/60 hover:text-ink",
+          isActive ? "bg-brand-soft font-medium text-brand" : "text-ink-soft hover:bg-paper-tint hover:text-ink",
         )
       }
     >
-      <span className="text-ink-faint">{icon}</span>
+      <span className="opacity-80">{icon}</span>
       {children}
     </NavLink>
   );
@@ -40,10 +40,10 @@ function LimitMeter() {
   const total = data.plan.monthly_generations;
   const pct = total ? Math.min(100, (data.used / total) * 100) : 0;
   return (
-    <Link to="/pricing" className="block rounded-ctl border border-paper-deep bg-white px-3 py-2.5 hover:border-ink/30">
+    <Link to="/pricing" className="block rounded-ctl border border-paper-deep bg-paper-tint px-3 py-2.5 hover:border-brand/30">
       <p className="text-sm font-medium text-ink">{t("limits.left", { count: data.remaining })}</p>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-paper-tint" aria-hidden>
-        <div className={cx("h-full rounded-full", data.remaining === 0 ? "bg-margin" : "bg-ink")} style={{ width: `${pct}%` }} />
+        <div className={cx("h-full rounded-full", data.remaining === 0 ? "bg-margin" : "bg-brand")} style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-1.5 text-2xs text-graphite">{t("limits.of", { used: data.used, total })}</p>
     </Link>
@@ -61,7 +61,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex min-h-full flex-col gap-5 px-4 py-5">
       <Link to="/app" onClick={onNavigate} className="flex items-center gap-2.5 px-2">
         <img src="/favicon.svg" alt="" className="h-8 w-8" />
-        <span className="font-display text-[15px] font-medium leading-tight text-ink">{t("app.name")}</span>
+        <span className="font-display text-[15px] font-semibold leading-tight text-ink">{t("app.name")}</span>
       </Link>
       <nav aria-label={t("nav.menu")} className="flex flex-col gap-0.5">
         <NavItem to="/app" icon={<Home className="h-[18px] w-[18px]" />} onClick={onNavigate}>{t("nav.workspace")}</NavItem>
@@ -117,12 +117,12 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
-    <div className="min-h-screen bg-paper">
-      {/* desktop sidebar; the red rule on its edge is the exercise-book margin */}
-      <aside className="fixed inset-y-0 left-0 hidden w-[272px] overflow-y-auto border-r-2 border-margin/70 bg-paper-tint lg:block">
+    <div className="min-h-screen bg-paper-tint">
+      {/* desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 hidden w-[272px] overflow-y-auto border-r border-paper-deep bg-white lg:block">
         <Sidebar />
       </aside>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-paper-deep bg-paper/95 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-paper-deep bg-white/95 px-4 backdrop-blur lg:hidden">
         <Link to="/app" className="flex items-center gap-2">
           <img src="/favicon.svg" alt="" className="h-7 w-7" />
           <span className="font-display text-sm font-medium text-ink">{t("app.name")}</span>
@@ -134,8 +134,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-ink/30" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[86vw] max-w-[300px] overflow-y-auto border-r-2 border-margin/70 bg-paper-tint">
-            <button type="button" onClick={() => setOpen(false)} aria-label={t("common.close")} className="absolute right-3 top-4 rounded-ctl p-1.5 text-graphite hover:bg-white">
+          <aside className="absolute inset-y-0 left-0 w-[86vw] max-w-[300px] overflow-y-auto border-r border-paper-deep bg-white">
+            <button type="button" onClick={() => setOpen(false)} aria-label={t("common.close")} className="absolute right-3 top-4 rounded-ctl p-1.5 text-graphite hover:bg-paper-tint">
               <X className="h-5 w-5" />
             </button>
             <Sidebar onNavigate={() => setOpen(false)} />

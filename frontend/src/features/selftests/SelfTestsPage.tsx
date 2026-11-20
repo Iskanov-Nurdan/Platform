@@ -21,7 +21,7 @@ export function SelfTestsPage() {
       {list.isLoading && <Spinner />}
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {list.data?.map((x) => (
-          <Link key={x.code} to={`/app/self-tests/${x.code}`} className="flex gap-4 rounded-panel border border-paper-deep bg-white p-5 hover:border-ink/40">
+          <Link key={x.code} to={`/app/self-tests/${x.code}`} className="flex gap-4 rounded-panel border border-paper-deep bg-white p-5 hover:border-brand/40">
             <ClipboardCheck className="h-8 w-8 shrink-0 text-ink" aria-hidden />
             <span>
               <span className="block font-display text-lg font-medium text-ink">{pick(x, "title")}</span>

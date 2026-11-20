@@ -40,7 +40,7 @@ export function WorkspacePage() {
           {quick.map((g) => {
             const Icon = g.icon;
             return (
-              <Link key={g.code} to={`/app/generators/${g.code}`} className="flex flex-col gap-3 rounded-panel border border-paper-deep bg-white p-4 hover:border-ink/40">
+              <Link key={g.code} to={`/app/generators/${g.code}`} className="flex flex-col gap-3 rounded-panel border border-paper-deep bg-white p-4 hover:border-brand/40">
                 <Icon className="h-6 w-6 text-ink" aria-hidden />
                 <span className="font-medium text-ink">{t(`gen.${g.code}`)}</span>
               </Link>
@@ -61,7 +61,7 @@ export function WorkspacePage() {
                 icon={<FileText className="h-6 w-6" />}
                 title={t("workspace.emptyTitle")}
                 text={t("workspace.emptyText")}
-                action={<Link to="/app/generators/lesson_plan" className="inline-flex h-10 items-center rounded-ctl bg-ink px-4 font-medium text-paper hover:bg-ink-soft">{t("gen.lesson_plan")}</Link>}
+                action={<Link to="/app/generators/lesson_plan" className="inline-flex h-10 items-center rounded-ctl bg-brand px-4 font-medium text-paper hover:bg-brand-deep">{t("gen.lesson_plan")}</Link>}
               />
             ) : (
               <Card className="divide-y divide-paper-deep">
@@ -101,7 +101,7 @@ export function WorkspacePage() {
                 return (
                   <li key={j.id}>
                     {j.document_id ? (
-                      <Link to={`/app/documents/${j.document_id}`} className="flex items-center gap-3 rounded-ctl border border-paper-deep bg-white px-3 py-2 hover:border-ink/30">{inner}</Link>
+                      <Link to={`/app/documents/${j.document_id}`} className="flex items-center gap-3 rounded-ctl border border-paper-deep bg-white px-3 py-2 hover:border-brand/30">{inner}</Link>
                     ) : (
                       <div className="flex items-center gap-3 rounded-ctl border border-paper-deep bg-white px-3 py-2">{inner}</div>
                     )}

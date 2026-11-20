@@ -1,26 +1,27 @@
 import type { Config } from "tailwindcss";
 
-// "Exercise book" palette: ink, paper, grid, margin rule, graphite.
+// Clean CRM palette: white surfaces on a light-grey canvas, slate text (ink), one blue accent (brand), red for danger (margin).
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
-        ink: { DEFAULT: "#1C2B5A", soft: "#2E4180", faint: "#5468A8" },
-        paper: { DEFAULT: "#FBFCFE", tint: "#EEF2FA", deep: "#E3E9F4" },
-        margin: { DEFAULT: "#C8433A", soft: "#F6DEDB" },
-        graphite: { DEFAULT: "#5B6475", light: "#8A93A6" },
-        leaf: { DEFAULT: "#2F7D5B", soft: "#DDEFE6" },
-        sun: { DEFAULT: "#B7791F", soft: "#FBF0DA" },
+        ink: { DEFAULT: "#0F172A", soft: "#334155", faint: "#64748B" },
+        paper: { DEFAULT: "#FFFFFF", tint: "#F4F6FA", deep: "#E4E7EC" },
+        brand: { DEFAULT: "#2563EB", deep: "#1D4ED8", soft: "#EFF4FF" },
+        margin: { DEFAULT: "#DC2626", soft: "#FEE2E2" },
+        graphite: { DEFAULT: "#64748B", light: "#94A3B8" },
+        leaf: { DEFAULT: "#15803D", soft: "#DCFCE7" },
+        sun: { DEFAULT: "#B45309", soft: "#FEF3C7" },
       },
       fontFamily: {
-        display: ['"Unbounded"', "system-ui", "sans-serif"],
+        display: ['"Golos Text"', "system-ui", "sans-serif"],
         sans: ['"Golos Text"', "system-ui", "sans-serif"],
       },
       fontSize: {
         "2xs": ["0.75rem", { lineHeight: "1rem" }],
       },
-      borderRadius: { ctl: "10px", panel: "14px" },
+      borderRadius: { ctl: "8px", panel: "12px" },
       maxWidth: { prose: "68ch" },
     },
   },

@@ -4,7 +4,7 @@ import { cx } from "./cx";
 type Tone = "neutral" | "ink" | "margin" | "leaf" | "sun";
 const tones: Record<Tone, string> = {
   neutral: "bg-paper-tint text-graphite",
-  ink: "bg-ink/10 text-ink",
+  ink: "bg-brand/10 text-ink",
   margin: "bg-margin-soft text-margin",
   leaf: "bg-leaf-soft text-leaf",
   sun: "bg-sun-soft text-sun",

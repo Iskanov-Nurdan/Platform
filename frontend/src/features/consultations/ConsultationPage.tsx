@@ -65,7 +65,7 @@ export function ConsultationPage() {
       ) : (
         <form onSubmit={send} className="mt-6 flex flex-col gap-3">
           <label className="text-sm font-medium text-ink" htmlFor="reply">{t("cons.reply")}</label>
-          <textarea id="reply" value={body} onChange={(e) => setBody(e.target.value)} rows={4} className="rounded-ctl border border-paper-deep px-3 py-2 focus:border-ink focus:outline-none" />
+          <textarea id="reply" value={body} onChange={(e) => setBody(e.target.value)} rows={4} className="rounded-ctl border border-paper-deep px-3 py-2 focus:border-brand focus:outline-none" />
           <div><Button type="submit" loading={busy} disabled={!body.trim()}>{t("cons.send")}</Button></div>
         </form>
       )}

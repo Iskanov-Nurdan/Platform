@@ -55,7 +55,7 @@ export function AnalyticsPage() {
             {gens.map(([k, v]) => (
               <li key={k} className="grid grid-cols-[160px_minmax(0,1fr)_40px] items-center gap-3 text-sm" title={`${t(`gen.${k}`)}: ${v}`}>
                 <span className="truncate text-ink">{t(`gen.${k}`)}</span>
-                <span className="h-3 rounded-r-[4px] bg-ink" style={{ width: `${(v / gmax) * 100}%` }} />
+                <span className="h-3 rounded-r-[4px] bg-brand" style={{ width: `${(v / gmax) * 100}%` }} />
                 <span className="text-right tabular-nums text-graphite">{v}</span>
               </li>
             ))}

@@ -55,7 +55,7 @@ export function VersionsPanel({ doc, open, onClose, onRestored }: { doc: Documen
 
   return (
     <>
-      <div className="fixed inset-0 z-40 bg-ink/20" onClick={onClose} />
+      <div className="fixed inset-0 z-40 bg-brand/20" onClick={onClose} />
       <aside ref={ref} tabIndex={-1} role="dialog" aria-label={t("versions.title")} className="fixed inset-y-0 right-0 z-50 flex w-[min(92vw,380px)] flex-col border-l border-paper-deep bg-white outline-none">
         <div className="flex items-center justify-between border-b border-paper-deep px-5 py-4">
           <h2 className="font-display text-lg font-medium text-ink">{t("versions.title")}</h2>

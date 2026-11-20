@@ -6,8 +6,8 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ink text-paper hover:bg-ink-soft disabled:bg-ink/40",
-  secondary: "bg-paper text-ink border border-paper-deep hover:border-ink/40 disabled:text-graphite-light",
+  primary: "bg-brand text-paper hover:bg-brand-deep disabled:bg-ink/40",
+  secondary: "bg-paper text-ink border border-paper-deep hover:border-brand/40 disabled:text-graphite-light",
   ghost: "text-ink hover:bg-paper-tint disabled:text-graphite-light",
   danger: "bg-margin text-paper hover:bg-margin/90 disabled:bg-margin/40",
 };
@@ -34,7 +34,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cx(
-        "inline-flex items-center justify-center rounded-ctl font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed",
+        "inline-flex items-center justify-center rounded-ctl font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed",
         variants[variant],
         sizes[size],
         className,

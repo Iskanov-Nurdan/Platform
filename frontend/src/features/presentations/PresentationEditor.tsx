@@ -159,7 +159,7 @@ export function PresentationEditor({ content, onChange, onRegenerateSlide, busy 
       <div className="border-b border-paper-deep p-3 md:border-b-0 md:border-r">
         <ol aria-label={t("pres.slides")} className="flex gap-2 overflow-x-auto md:max-h-[70vh] md:flex-col md:overflow-y-auto">
           {content.slides.map((s, i) => (
-            <li key={s.id} className={cx("group relative w-36 shrink-0 rounded-md p-1 md:w-auto", s.id === slide.id ? "bg-ink/10 ring-1 ring-ink" : "hover:bg-paper-tint")}>
+            <li key={s.id} className={cx("group relative w-36 shrink-0 rounded-md p-1 md:w-auto", s.id === slide.id ? "bg-brand/10 ring-1 ring-brand" : "hover:bg-paper-tint")}>
               <button type="button" onClick={() => setActiveId(s.id)} aria-label={`${i + 1}. ${s.title}`} aria-current={s.id === slide.id} className="flex w-full items-start gap-1.5">
                 <span className="w-4 pt-0.5 text-2xs text-graphite">{i + 1}</span>
                 <Thumb slide={s} content={content} />
@@ -171,7 +171,7 @@ export function PresentationEditor({ content, onChange, onRegenerateSlide, busy 
             </li>
           ))}
         </ol>
-        <button type="button" onClick={add} className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-paper-deep py-2 text-sm text-ink hover:border-ink/40">
+        <button type="button" onClick={add} className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-paper-deep py-2 text-sm text-ink hover:border-brand/40">
           <Plus className="h-4 w-4" /> {t("pres.addSlide")}
         </button>
       </div>
@@ -187,7 +187,7 @@ export function PresentationEditor({ content, onChange, onRegenerateSlide, busy 
           <span className="flex items-center gap-1" role="radiogroup" aria-label="Color">
             {(Object.keys(SCHEMES) as PresentationContent["color_scheme"][]).map((c) => (
               <button key={c} type="button" role="radio" aria-checked={content.color_scheme === c} aria-label={c} onClick={() => onChange({ ...content, color_scheme: c })}
-                className={cx("h-6 w-6 rounded-full border-2", content.color_scheme === c ? "border-ink" : "border-white")} style={{ background: SCHEMES[c].accent }} />
+                className={cx("h-6 w-6 rounded-full border-2", content.color_scheme === c ? "border-brand" : "border-white")} style={{ background: SCHEMES[c].accent }} />
             ))}
           </span>
           <label className="flex items-center gap-1.5 text-sm text-graphite">
@@ -210,7 +210,7 @@ export function PresentationEditor({ content, onChange, onRegenerateSlide, busy 
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-ink">{t("pres.notes")}</span>
           <textarea value={slide.notes} onChange={(e) => update({ notes: e.target.value })} placeholder={t("pres.notesPlaceholder")} rows={3}
-            className="rounded-ctl border border-paper-deep px-3 py-2 text-[15px] focus:border-ink focus:outline-none" />
+            className="rounded-ctl border border-paper-deep px-3 py-2 text-[15px] focus:border-brand focus:outline-none" />
         </label>
       </div>
     </div>

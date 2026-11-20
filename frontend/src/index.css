@@ -9,23 +9,17 @@
     font-feature-settings: "kern", "liga";
   }
   h1, h2, h3 { text-wrap: balance; }
-  :focus-visible { outline: 2px solid #1C2B5A; outline-offset: 2px; }
+  :focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
 }
 
 @layer components {
-  /* exercise-book grid: used for the document sheet backdrop and the landing hero */
-  .grid-paper {
-    background-color: #FBFCFE;
-    background-image:
-      linear-gradient(#E3E9F4 1px, transparent 1px),
-      linear-gradient(90deg, #E3E9F4 1px, transparent 1px);
-    background-size: 22px 22px;
-  }
-  .page-title { @apply font-display text-[26px] font-medium leading-tight text-ink sm:text-[30px]; }
-  .section-title { @apply font-display text-lg font-medium text-ink; }
+  /* light canvas: document backdrop and landing hero */
+  .grid-paper { background-color: #F4F6FA; }
+  .page-title { @apply font-display text-[24px] font-semibold leading-tight tracking-tight text-ink sm:text-[26px]; }
+  .section-title { @apply font-display text-lg font-semibold text-ink; }
 }
 
 /* TipTap document styles */

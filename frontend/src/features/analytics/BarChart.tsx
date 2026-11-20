@@ -18,7 +18,7 @@ export function BarChart({ title, data, height = 140 }: { title: string; data: {
         <div className="absolute inset-0 flex items-end gap-[2px]" role="img" aria-label={`${title}: ${total}`}>
           {data.map((d, i) => (
             <div key={d.date} className="flex h-full flex-1 items-end" onMouseEnter={() => setHover(i)}>
-              <div className={cx("w-full rounded-t-[4px] transition-opacity", hover !== null && hover !== i ? "bg-ink/40" : "bg-ink")}
+              <div className={cx("w-full rounded-t-[4px] transition-opacity", hover !== null && hover !== i ? "bg-ink/40" : "bg-brand")}
                 style={{ height: d.value ? `${Math.max(3, (d.value / max) * 100)}%` : 0 }} />
             </div>
           ))}
