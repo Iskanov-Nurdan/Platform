@@ -44,7 +44,7 @@ def apply_event(provider: str, event: ProviderEvent) -> bool:
     try:
         with transaction.atomic():
             PaymentEvent.objects.create(provider=provider, event_id=event.event_id, payload=event.raw)
-            payment = Payment.objects.select_for_update().select_related("plan", "course", "user").filter(pk=event.payment_id, provider=provider).first()
+            payment = Payment.objects.select_for_update(of=("self",)).select_related("plan", "course", "user").filter(pk=event.payment_id, provider=provider).first()
             if payment is None:
                 log.warning("payment event for unknown payment %s", event.payment_id)
                 return True

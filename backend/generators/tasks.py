@@ -34,7 +34,7 @@ def _fail(job: GenerationJob, code: str, message: str) -> None:
 @shared_task(soft_time_limit=120, time_limit=150)
 def run_generation(job_id: str) -> None:
     with transaction.atomic():
-        job = GenerationJob.objects.select_for_update().select_related("owner", "target_document").get(pk=job_id)
+        job = GenerationJob.objects.select_for_update(of=("self",)).select_related("owner", "target_document").get(pk=job_id)
         if job.status != "queued":
             return
         job.status = "processing"

@@ -20,6 +20,8 @@ class LessonPlanParams(serializers.Serializer):
     lesson_type = serializers.CharField(max_length=100, required=False, allow_blank=True, label="Тип урока")
     goals = serializers.CharField(max_length=2000, required=False, allow_blank=True, label="Цели")
     results = serializers.CharField(max_length=2000, required=False, allow_blank=True, label="Ожидаемые результаты")
+    competencies = serializers.CharField(max_length=2000, required=False, allow_blank=True, label="Предметные компетенции")
+    quarter = serializers.IntegerField(min_value=1, max_value=4, required=False, label="Четверть")
     student_level = serializers.ChoiceField(choices=LEVEL_CHOICES, required=False, default="medium", label="Уровень подготовки учащихся")
     difficulty = serializers.ChoiceField(choices=LEVEL_CHOICES, required=False, label="Сложность (синоним уровня)")
     resources = serializers.CharField(max_length=1000, required=False, allow_blank=True, label="Ресурсы")

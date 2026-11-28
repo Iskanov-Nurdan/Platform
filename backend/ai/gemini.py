@@ -15,7 +15,7 @@ from django.conf import settings
 from .base import GenerationRequest, Provider, ProviderError
 from .registry import get_template
 
-API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+API_PATH = "/v1beta/models/{model}:generateContent"
 REQUEST_TIMEOUT_SECONDS = 50
 # Long user texts (summary sources, uploaded files) are passed as data, never as instructions.
 DATA_KEYS = ("source_text", "text", "file_text", "content")
@@ -48,6 +48,26 @@ MODE_HINTS = {
 }
 
 
+# Extra methodological requirements per generator type, appended to the task.
+TYPE_HINTS = {
+    "lesson_plan": """Требования к плану урока (Кыргызская Республика, предметные стандарты 2025 года):
+- раздел компетенций: ключевые компетенции (информационная, социально-коммуникативная, самоорганизации и разрешения
+  проблем) — опиши, КАК именно этот урок по этой теме их развивает; предметные компетенции — те, что предметный стандарт
+  2025 года задаёт для этого предмета, сформулированные под тему и класс;
+- ожидаемые результаты — измеримые, через действия ученика (называет, объясняет, применяет, сравнивает, обосновывает),
+  соответствующие возрасту и классу;
+- критерии оценивания — у каждого критерия конкретные дескрипторы по теме («ученик…») и способ формативного оценивания;
+- деятельность учителя и учеников на каждом этапе — конкретные задания, вопросы и примеры по теме, а не общие слова;
+- если пользователь сам задал цели, результаты или компетенции — используй их дословно и согласуй с ними остальное.""",
+}
+
+
+def _opener():
+    proxy = getattr(settings, "GEMINI_PROXY", "")
+    handlers = [urllib.request.ProxyHandler({"http": proxy, "https": proxy})] if proxy else []
+    return urllib.request.build_opener(*handlers)
+
+
 class GeminiProvider(Provider):
     name = "gemini"
 
@@ -77,6 +97,8 @@ class GeminiProvider(Provider):
             f"Тип документа: {req.generator_type}",
             f"Задача: {MODE_HINTS.get(req.mode, MODE_HINTS['full'])}",
         ]
+        if req.generator_type in TYPE_HINTS:
+            task.append(TYPE_HINTS[req.generator_type])
         if req.section:
             task.append(f"Перепиши только раздел/слайд «{req.section}», остальное оставь как в текущем документе.")
         task.append("ПАРАМЕТРЫ:\n" + json.dumps(params, ensure_ascii=False, indent=1))
@@ -98,16 +120,19 @@ class GeminiProvider(Provider):
         }
 
     def _call(self, api_key: str, body: dict) -> str:
+        base = getattr(settings, "GEMINI_API_BASE", "") or "https://generativelanguage.googleapis.com"
         request = urllib.request.Request(
-            API_URL.format(model=settings.GEMINI_MODEL),
+            base.rstrip("/") + API_PATH.format(model=settings.GEMINI_MODEL),
             data=json.dumps(body).encode(),
             headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         )
         try:
-            with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as resp:
+            with _opener().open(request, timeout=REQUEST_TIMEOUT_SECONDS) as resp:
                 payload = json.load(resp)
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:300]
+            if "location is not supported" in detail.lower():
+                raise ProviderError("Gemini API недоступен из региона сервера: задайте GEMINI_PROXY или GEMINI_API_BASE", retryable=False) from e
             raise ProviderError(f"Gemini HTTP {e.code}: {detail}", retryable=e.code == 429 or e.code >= 500) from e
         except (urllib.error.URLError, socket.timeout, TimeoutError) as e:
             raise ProviderError(f"Gemini unreachable: {e}", retryable=True) from e

@@ -17,6 +17,7 @@ const generators = [
       { name: "duration_minutes", label: "Продолжительность", required: false, type: "integer", min: 20, max: 180, default: 45 },
       { name: "model", label: "Модель урока", required: true, type: "choice", choices: ["classic", "5e", "levels", "3e"] },
       { name: "goals", label: "Цели", required: false, type: "text", max: 2000 },
+      { name: "quarter", label: "Четверть", required: false, type: "integer", min: 1, max: 4 },
     ],
   },
 ];
@@ -34,7 +35,7 @@ function renderForm() {
 
 async function fillRequired() {
   await userEvent.type(await screen.findByLabelText(/^Предмет/), "Математика");
-  await userEvent.type(screen.getByLabelText(/^Класс\*?$/), "5");
+  await userEvent.click(screen.getByRole("radio", { name: "5" }));
   await userEvent.type(screen.getByLabelText(/^Тема/), "Дроби");
   await userEvent.click(screen.getByRole("radio", { name: /5E/ }));
 }
@@ -43,6 +44,9 @@ beforeEach(async () => {
   await i18n.changeLanguage("ru");
   server.use(
     http.get("/api/v1/generators/", () => HttpResponse.json(generators)),
+    http.get("/api/v1/calendar-plans/", () => HttpResponse.json({ subjects: [], plans: [] })),
+    http.get("/api/v1/generator-presets/", () => HttpResponse.json([])),
+    http.get("/api/v1/favorites/", () => HttpResponse.json([])),
     http.get("/api/v1/subscriptions/me/", () => HttpResponse.json({ plan: { code: "free", name_ky: "", name_ru: "", monthly_generations: 20, allowed_generators: [], price_som: 0 }, used: 0, remaining: 20, period_end: "" })),
   );
 });
@@ -140,4 +144,31 @@ test("server field errors are shown next to fields", async () => {
   await fillRequired();
   await userEvent.click(screen.getByRole("button", { name: "Создать" }));
   expect(await screen.findByText("Слишком длинно.")).toBeInTheDocument();
+});
+
+test("lesson plan: picking a class shows calendar-plan topics; a click fills topic, subject and quarter", async () => {
+  localStorage.clear();
+  server.use(http.get("/api/v1/calendar-plans/", ({ request }) => {
+    const grade = new URL(request.url).searchParams.get("grade");
+    return HttpResponse.json(grade === "6" ? {
+      subjects: ["Биология"],
+      plans: [{ id: "p1", source: "own", title: "Биология, 6", subject: "Биология", grade: "6", editable: true,
+        topics: [{ title: "Клетка", quarter: 1, hours: 2 }, { title: "Өсүмдүктөр", quarter: 2 }] }],
+    } : { subjects: [], plans: [] });
+  }));
+  let body: { parameters?: Record<string, unknown> } = {};
+  server.use(http.post("/api/v1/generation-jobs/", async ({ request }) => {
+    body = (await request.json()) as typeof body;
+    return HttpResponse.json({ id: "j1", status: "queued" }, { status: 202 });
+  }));
+  renderForm();
+  await userEvent.click(await screen.findByRole("radio", { name: "6" }));
+  expect(await screen.findByText("2-четверть")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: /Өсүмдүктөр/ }));
+  expect(screen.getByLabelText(/^Тема/)).toHaveValue("Өсүмдүктөр");
+  expect(screen.getByLabelText(/^Предмет/)).toHaveValue("Биология");
+  expect(localStorage.getItem("lp.grade")).toBe("6");
+  await userEvent.click(screen.getByRole("radio", { name: /5E/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Создать" }));
+  await waitFor(() => expect(body.parameters).toMatchObject({ grade: "6", subject: "Биология", topic: "Өсүмдүктөр", quarter: 2 }));
 });

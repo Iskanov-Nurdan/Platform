@@ -68,7 +68,8 @@ def test_levels_has_four_levels_with_tasks_and_criteria(auth):
     text = all_text(d.content)
     for lvl in ("Базовый", "Средний", "Повышенный", "Творческий"):
         assert lvl in text
-    h3 = [n for n in d.content["content"] if n["type"] == "heading" and n["attrs"]["level"] == 3]
+    work = next(body for h, body in stage_blocks(d.content) if h["attrs"]["section"] == "levels_work")
+    h3 = [n for n in work if n["type"] == "heading" and n["attrs"]["level"] == 3]
     assert len(h3) == 4
     assert text.count("Критерии") >= 4 and text.count("Рекомендации") >= 4
 

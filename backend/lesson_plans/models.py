@@ -45,3 +45,33 @@ def allocate_minutes(shares: list[float], total: int) -> list[int]:
     mins = [max(1, int(total * x / s)) for x in shares]
     mins[-1] += total - sum(mins)
     return mins
+
+
+GRADES = [(str(n), str(n)) for n in range(1, 12)]
+
+
+class CalendarPlan(BaseModel):
+    """Календарный план одного предмета в одном классе: список тем по четвертям.
+
+    owner = None — общий план (заводит администратор, виден всем учителям); иначе — личный план учителя.
+    """
+
+    owner = models.ForeignKey("accounts.User", null=True, blank=True, on_delete=models.CASCADE, related_name="calendar_plans",
+                              verbose_name="владелец", help_text="Пусто — общий план для всех учителей.")
+    subject = models.CharField("предмет", max_length=100)
+    grade = models.CharField("класс", max_length=2, choices=GRADES)
+    language = models.CharField("язык", max_length=2, default="ky")
+    academic_year = models.CharField("учебный год", max_length=9, blank=True)
+    topics = models.JSONField(
+        "темы", default=list, blank=True,
+        help_text='Список: [{"title": "Бөлчөктөр", "quarter": 1, "hours": 2}]. quarter и hours необязательны.',
+    )
+
+    class Meta:
+        verbose_name = "календарный план"
+        verbose_name_plural = "календарные планы"
+        ordering = ["grade", "subject"]
+        indexes = [models.Index(fields=["grade", "subject"])]
+
+    def __str__(self):
+        return f"{self.subject}, {self.grade} класс"

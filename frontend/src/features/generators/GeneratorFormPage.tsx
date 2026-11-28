@@ -13,6 +13,7 @@ import { Modal } from "@/ui/Modal";
 import { Spinner } from "@/ui/Spinner";
 import { useToast } from "@/ui/Toast";
 import { iconFor } from "./catalog";
+import { CurriculumPicker } from "./CurriculumPicker";
 import { DynamicField, type Value } from "./DynamicField";
 import { CLASSIC_STAGES, HIDDEN, pick } from "./forms/overrides";
 import { JobStatus } from "./JobStatus";
@@ -109,10 +110,15 @@ export function GeneratorFormPage() {
 
   const vals = values ?? { ...initialValues(fields), ...(search.get("template") ? { template: search.get("template")! } : {}) };
   const setValue = (name: string, v: Value) => setValues({ ...vals, [name]: v });
+  const patchValues = (patch: Record<string, Value>) => setValues((prev) => ({ ...(prev ?? vals), ...patch }));
+  // lesson plans: class → subject → topic from the calendar plan instead of three free-text inputs
+  const PICKER = new Set(["subject", "grade", "topic", "quarter"]);
+  const usePicker = code === "lesson_plan" && fields.some((f) => f.name === "topic");
+  const shown = usePicker ? fields.filter((f) => !PICKER.has(f.name)) : fields;
   // optional inputs that still belong in the main block: the user's source text and business-document fields
   const PRIMARY = new Set(["source_upload_id", "source_text", "mode", "template", "fields", "kind"]);
-  const required = fields.filter((f) => f.required || PRIMARY.has(f.name));
-  const optional = fields.filter((f) => !f.required && !PRIMARY.has(f.name));
+  const required = shown.filter((f) => f.required || PRIMARY.has(f.name));
+  const optional = shown.filter((f) => !f.required && !PRIMARY.has(f.name));
   const complete = fields.filter((f) => f.required).every((f) => !isEmpty(vals[f.name]));
 
   const submit = async (e?: FormEvent) => {
@@ -200,6 +206,7 @@ export function GeneratorFormPage() {
       ) : (
         <form onSubmit={submit} className="mt-8 flex flex-col gap-6" noValidate>
           <Card className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6">
+            {usePicker && <CurriculumPicker values={vals} onChange={patchValues} errors={errors} language={language} />}
             {required.map(renderField)}
             <fieldset className="sm:col-span-2">
               <legend className="mb-2 text-sm font-medium text-ink">{t("form.language")}</legend>

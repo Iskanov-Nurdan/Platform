@@ -180,6 +180,10 @@ PAYMENT_DEMO_ENABLED = env_bool("PAYMENT_DEMO_ENABLED", True)
 AI_PROVIDER = env("AI_PROVIDER", "mock")
 GEMINI_API_KEY = env("GEMINI_API_KEY", "")
 GEMINI_MODEL = env("GEMINI_MODEL", "gemini-3.8-flash")
+# Gemini API is not available in some regions (e.g. servers in Russia): route requests through an HTTP(S) proxy
+# in a supported country, or through a relay that forwards to generativelanguage.googleapis.com.
+GEMINI_PROXY = env("GEMINI_PROXY", "")
+GEMINI_API_BASE = env("GEMINI_API_BASE", "https://generativelanguage.googleapis.com").rstrip("/")
 GENERATION_RETRY_BASE_SECONDS = 0 if TESTING else 2
 MOCK_AI_DELAY_SECONDS = 0 if TESTING else float(env("MOCK_AI_DELAY_SECONDS", "2"))
 

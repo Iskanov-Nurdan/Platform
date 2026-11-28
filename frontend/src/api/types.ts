@@ -73,6 +73,10 @@ export interface FieldSchema {
   type: "string" | "text" | "integer" | "boolean" | "date" | "choice" | "multichoice" | "list" | "object";
   choices?: string[]; min?: number | null; max?: number | null; default?: unknown;
 }
+export interface CalendarTopic { title: string; quarter?: number; hours?: number }
+export interface CalendarPlanItem {
+  id: string; source: "own" | "ktp" | "shared"; title: string; subject: string; grade: string; editable: boolean; topics: CalendarTopic[];
+}
 export interface GeneratorInfo { code: string; doc_type: DocType; fields_schema: FieldSchema[] }
 
 export interface Job {

@@ -1,7 +1,7 @@
 import { api } from "./client";
 import type {
   LibraryItemData, OrgInfo, OrgMember, OrgUsage, PaymentItem, Summary,
-  BusinessTemplate, ConsultationItem, CourseCard, CourseDetail, DiffOp, LessonDetail, Material, NotificationItem, Preset, PrintSettingsValue,
+  BusinessTemplate, CalendarPlanItem, ConsultationItem, CourseCard, CourseDetail, DiffOp, LessonDetail, Material, NotificationItem, Preset, PrintSettingsValue,
   SelfTestInfo, SelfTestQuestions, SelfTestResultData, TemplateItem, UploadInfo,
   AttemptListItem, AttemptResult, DocContent, DocumentFull, DocumentListItem, Folder, GeneratorInfo, Job, Lang,
   Paginated, Plan, PublicTest, SubscriptionInfo, User, VersionItem,
@@ -57,6 +57,11 @@ export const endpoints = {
     fd.append("file", file);
     return api.post<UploadInfo>("/uploads/", fd).then((r) => r.data);
   },
+  calendarPlans: (grade: string, subject?: string) =>
+    api.get<{ subjects: string[]; plans: CalendarPlanItem[] }>("/calendar-plans/", { params: { grade, subject: subject || undefined } }).then((r) => r.data),
+  createCalendarPlan: (body: { subject: string; grade: string; language: Lang; text: string }) =>
+    api.post<{ id: string }>("/calendar-plans/", body).then((r) => r.data),
+  deleteCalendarPlan: (id: string) => api.delete(`/calendar-plans/${id}/`),
   businessTemplates: () => api.get<BusinessTemplate[]>("/business-templates/").then((r) => r.data),
   presets: (generator_type: string) => api.get<Preset[]>("/generator-presets/", { params: { generator_type } }).then((r) => r.data),
   savePreset: (generator_type: string, name: string, parameters: Record<string, unknown>) =>
